@@ -38,6 +38,7 @@ inspection = Inspection(
             evidence_id="EV-001",
             associated_component_id="LEG-01",
             association_status=AssociationStatus.RESOLVED,
+            candidate_component_ids=[],
         )
     ],
 )

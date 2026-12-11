@@ -3,6 +3,7 @@ from .models import (
     AgentProposal,
     Classification,
     AssociationStatus,
+    UnknownReason,
 )
 
 
@@ -23,9 +24,19 @@ def validate_inspection(inspection: Inspection) -> None:
 
     _require_non_empty(inspection.inspection_id, "inspection_id")
 
+    if not isinstance(inspection.targets, list):
+        raise ContractError("targets must be a list.")
+
     if not inspection.targets:
         raise ContractError("Inspection must contain at least one target.")
 
+    if not isinstance(inspection.evidence, list):
+        raise ContractError("evidence must be a list.")
+
+    if not isinstance(inspection.detections, list):
+        raise ContractError("detections must be a list.")
+
+    # Validate target components.
     target_ids = set()
 
     for target in inspection.targets:
@@ -33,11 +44,12 @@ def validate_inspection(inspection: Inspection) -> None:
 
         if target.component_id in target_ids:
             raise ContractError(
-                f"Duplicate component ID: {target.component_id}"
+                f"Duplicate target component ID: {target.component_id}"
             )
 
         target_ids.add(target.component_id)
 
+    # Validate evidence records.
     evidence_ids = set()
 
     for evidence in inspection.evidence:
@@ -50,6 +62,7 @@ def validate_inspection(inspection: Inspection) -> None:
 
         evidence_ids.add(evidence.evidence_id)
 
+    # Validate detections.
     detection_ids = set()
 
     for detection in inspection.detections:
@@ -68,7 +81,37 @@ def validate_inspection(inspection: Inspection) -> None:
                 f"unknown evidence: {detection.evidence_id}"
             )
 
+        if not isinstance(
+            detection.association_status,
+            AssociationStatus,
+        ):
+            raise ContractError(
+                f"Invalid association status on detection "
+                f"{detection.detection_id}."
+            )
+
+        if not isinstance(detection.candidate_component_ids, list):
+            raise ContractError(
+                "candidate_component_ids must be a list."
+            )
+
+        if len(detection.candidate_component_ids) != len(
+            set(detection.candidate_component_ids)
+        ):
+            raise ContractError(
+                f"Duplicate candidate component IDs on detection "
+                f"{detection.detection_id}."
+            )
+
+        for candidate_id in detection.candidate_component_ids:
+            if candidate_id not in target_ids:
+                raise ContractError(
+                    f"Detection {detection.detection_id} references "
+                    f"unknown candidate component: {candidate_id}"
+                )
+
         if detection.association_status == AssociationStatus.RESOLVED:
+
             if detection.associated_component_id is None:
                 raise ContractError(
                     f"Resolved detection {detection.detection_id} "
@@ -82,17 +125,25 @@ def validate_inspection(inspection: Inspection) -> None:
                     f"{detection.associated_component_id}"
                 )
 
+            if detection.candidate_component_ids:
+                raise ContractError(
+                    "Resolved detections must not contain "
+                    "candidate component IDs."
+                )
+
         elif detection.association_status == AssociationStatus.UNRESOLVED:
+
             if detection.associated_component_id is not None:
                 raise ContractError(
                     f"Unresolved detection {detection.detection_id} "
-                    "must not identify a component."
+                    "must not identify a confirmed component."
                 )
-        else:
-            raise ContractError(
-                f"Invalid association status on detection "
-                f"{detection.detection_id}."
-            )
+
+            if not detection.candidate_component_ids:
+                raise ContractError(
+                    "Unresolved detections must identify at least "
+                    "one candidate component."
+                )
 
 
 def validate_agent_proposal(
@@ -103,6 +154,9 @@ def validate_agent_proposal(
 
     if not isinstance(proposal, AgentProposal):
         raise ContractError("Input must be an AgentProposal.")
+
+    # Validate the inspection before relying on its contents.
+    validate_inspection(inspection)
 
     _require_non_empty(proposal.inspection_id, "inspection_id")
     _require_non_empty(proposal.component_id, "component_id")
@@ -125,11 +179,19 @@ def validate_agent_proposal(
     if not isinstance(proposal.classification, Classification):
         raise ContractError("Proposal contains an invalid classification.")
 
+    if proposal.unknown_reason is not None and not isinstance(
+        proposal.unknown_reason,
+        UnknownReason,
+    ):
+        raise ContractError("Invalid unknown_reason.")
+
     if proposal.classification == Classification.UNKNOWN:
+
         if proposal.unknown_reason is None:
             raise ContractError(
                 "UNKNOWN classification requires an unknown_reason."
             )
+
     elif proposal.unknown_reason is not None:
         raise ContractError(
             "Only UNKNOWN classification may contain an unknown_reason."
@@ -137,6 +199,12 @@ def validate_agent_proposal(
 
     if not isinstance(proposal.evidence_references, list):
         raise ContractError("evidence_references must be a list.")
+
+    if proposal.classification == Classification.PRESENT:
+        if not proposal.evidence_references:
+            raise ContractError(
+                "PRESENT classification requires supporting evidence."
+            )
 
     if not isinstance(proposal.reasoning_summary, str):
         raise ContractError("reasoning_summary must be a string.")
@@ -146,6 +214,7 @@ def validate_agent_proposal(
     }
 
     for evidence_id in proposal.evidence_references:
+
         if evidence_id not in evidence_ids:
             raise ContractError(
                 f"Proposal references unknown evidence: {evidence_id}"
@@ -161,14 +230,22 @@ def validate_agent_proposal(
         # be explicitly and successfully associated with this target.
         if linked_detections:
             supports_target = any(
-                detection.association_status == AssociationStatus.RESOLVED
-                and detection.associated_component_id == proposal.component_id
+                (
+                    detection.association_status == AssociationStatus.RESOLVED
+                    and detection.associated_component_id == proposal.component_id
+                )
+                or (
+                    proposal.classification == Classification.UNKNOWN
+                    and detection.association_status == AssociationStatus.UNRESOLVED
+                    and proposal.component_id in detection.candidate_component_ids
+                )
                 for detection in linked_detections
             )
 
             if not supports_target:
                 raise ContractError(
-                    f"Evidence {evidence_id} has no resolved detection "
-                    f"associated with target {proposal.component_id}."
+                    f"Evidence {evidence_id} is not attributable "
+                    f"to target {proposal.component_id}."
                 )
+
 

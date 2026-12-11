@@ -57,7 +57,6 @@ class Evidence:
     source_reference: str
     provenance: str
 
-
 @dataclass
 class Detection:
     detection_id: str
@@ -65,7 +64,7 @@ class Detection:
     evidence_id: str
     associated_component_id: str | None
     association_status: AssociationStatus
-
+    candidate_component_ids: list[str]
 
 @dataclass
 class Inspection:
