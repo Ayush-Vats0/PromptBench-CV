@@ -1,0 +1,63 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
+namespace promptbench::environment {
+
+enum class TargetRole {
+    PRIMARY,
+    SUPPLEMENTARY
+};
+
+enum class VisibilityStatus {
+    ADEQUATE,
+    INADEQUATE,
+    UNKNOWN
+};
+
+enum class AssociationStatus {
+    RESOLVED,
+    UNRESOLVED
+};
+
+enum class InspectionStatus {
+    ACCEPTED,
+    ACCEPTED_WITH_EXCEPTIONS,
+    REVIEW_REQUIRED
+};
+
+struct InspectionState {
+    std::string inspection_id;
+    InspectionStatus status;
+};
+
+struct TargetState {
+    std::string component_id;
+    TargetRole role;
+    bool is_critical;
+    VisibilityStatus visibility;
+    bool coverage_status;
+    bool detector_capability;
+};
+
+
+struct EvidenceState {
+    std::string evidence_id;
+    std::string source_reference;
+    std::string provenance;
+};
+
+struct DetectionState {
+    std::string detection_id;
+    std::string defect_type;
+    std::string evidence_id;
+
+    AssociationStatus association_status;
+
+    std::string associated_component_id;
+    std::vector<std::string> candidate_component_ids;
+};
+
+} // namespace promptbench::environment
+
