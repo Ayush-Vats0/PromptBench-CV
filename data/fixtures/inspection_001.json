@@ -1,0 +1,57 @@
+{
+  "inspection": {
+    "inspection_id": "INSP-001",
+    "status": "ACCEPTED"
+  },
+  "targets": [
+    {
+      "component_id": "LEG-01",
+      "role": "PRIMARY",
+      "is_critical": true,
+      "visibility": "ADEQUATE",
+      "coverage_status": true,
+      "detector_capability": true
+    },
+    {
+      "component_id": "LEG-02",
+      "role": "SUPPLEMENTARY",
+      "is_critical": false,
+      "visibility": "INADEQUATE",
+      "coverage_status": false,
+      "detector_capability": true
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "EV-001",
+      "source_reference": "image-001.jpg",
+      "provenance": "synthetic-fixture"
+    },
+    {
+      "evidence_id": "EV-002",
+      "source_reference": "image-002.jpg",
+      "provenance": "synthetic-fixture"
+    }
+  ],
+  "detections": [
+    {
+      "detection_id": "DET-001",
+      "defect_type": "CORROSION",
+      "evidence_id": "EV-001",
+      "association_status": "RESOLVED",
+      "associated_component_id": "LEG-01",
+      "candidate_component_ids": []
+    },
+    {
+      "detection_id": "DET-002",
+      "defect_type": "CORROSION",
+      "evidence_id": "EV-002",
+      "association_status": "UNRESOLVED",
+      "associated_component_id": "",
+      "candidate_component_ids": [
+        "LEG-01",
+        "LEG-02"
+      ]
+    }
+  ]
+}

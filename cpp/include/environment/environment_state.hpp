@@ -59,5 +59,21 @@ struct DetectionState {
     std::vector<std::string> candidate_component_ids;
 };
 
-} // namespace promptbench::environment
+struct ReinspectionRequest {
+    std::string request_id;
+    std::string component_id;
+};
 
+struct ClassificationProposal {
+    std::string request_id;
+    std::string component_id;
+    std::string classification;
+};
+
+struct ReviewRequest {
+    std::string request_id;
+    std::string component_id;
+    std::string reason;
+};
+
+} // namespace promptbench::environment

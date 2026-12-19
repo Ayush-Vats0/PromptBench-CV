@@ -15,7 +15,7 @@ cmake-build-*/
 Thumbs.db
 *.zip
 temp/
-
+temp.sh
 
 # Python bytecode and cache
 __pycache__/

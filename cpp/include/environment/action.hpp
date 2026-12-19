@@ -23,6 +23,7 @@ struct ActionRequest {
     std::optional<std::string> evidence_id;
     std::optional<std::string> detection_id;
     std::optional<std::string> proposed_classification;
+    std::optional<std::string> reason;
 };
 
 } // namespace promptbench::environment

@@ -30,6 +30,9 @@ private:
     std::vector<TargetState> targets_;
     std::vector<EvidenceState> evidence_;
     std::vector<DetectionState> detections_;
+    std::vector<ReinspectionRequest> reinspection_requests_;
+    std::vector<ClassificationProposal> classification_proposals_;
+    std::vector<ReviewRequest> review_requests_;
 };
 
 } // namespace promptbench::environment
