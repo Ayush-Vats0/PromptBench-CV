@@ -8,6 +8,7 @@
 #include <variant>
 #include <nlohmann/json.hpp>
 #include "environment/in_memory_inspection_environment.hpp"
+#include <optional>
 
 #define REQUIRE(condition)                                      \
     do {                                                        \
@@ -211,21 +212,7 @@ void testMalformedJson()
     std::filesystem::remove(path);
 }
 
-// Test 8: Missing nested field
-void testMissingNestedField()
-{
-    Json document = createValidDocument();
-
-    document["inspection"].erase("status");
-
-    const std::string path = createTemporaryFixture("promptbench_missing_nested_field.json", document.dump());
-
-    expectInvalidArgument(path, "Missing nested field rejected");
-
-    std::filesystem::remove(path);
-}
-
-//Test 9: Incorrect top-level array type
+//Test 8: Incorrect top-level array type
 void testIncorrectTopLevelArrayType()
 {
     Json document = createValidDocument();
@@ -241,6 +228,7 @@ void testIncorrectTopLevelArrayType()
     std::filesystem::remove(path);
 }
 
+// Test 9: Json Fixture Initialises Env
 void testJsonFixtureInitialisesEnvironment()
 {
     InspectionData data = loadInspectionFromJson(fixture_path);
@@ -263,13 +251,13 @@ void testJsonFixtureInitialisesEnvironment()
     REQUIRE(observation.targets[0].component_id == "LEG-01");
     REQUIRE(observation.targets[0].role == "PRIMARY");
     REQUIRE(observation.targets[0].is_critical);
-    REQUIRE(observation.targets[0].coverage_status);
-    REQUIRE(observation.targets[0].detector_capability);
+    REQUIRE(observation.targets[0].coverage_status.has_value() && *observation.targets[0].coverage_status);
+    REQUIRE(observation.targets[0].detector_capability.has_value() && *observation.targets[0].detector_capability);
 
     REQUIRE(observation.targets[1].component_id == "LEG-02");
     REQUIRE(observation.targets[1].role == "SUPPLEMENTARY");
     REQUIRE(!observation.targets[1].is_critical);
-    REQUIRE(!observation.targets[1].coverage_status);
+    REQUIRE(observation.targets[1].coverage_status.has_value() && !*observation.targets[1].coverage_status);
 
     // Verify evidence availability.
     REQUIRE(observation.available_evidence_ids.size() == 2);
@@ -319,11 +307,42 @@ void testJsonFixtureInitialisesEnvironment()
    std::cout << "[PASS] Loaded detections survive environment construction\n";
 }
 
+// Test 10: Unknown Coverage And Capability Preserved
+void testUnknownCoverageAndCapabilityPreserved()
+{
+    Json document = createValidDocument();
+
+    document["targets"][0]["coverage_status"] = nullptr;
+    document["targets"][0]["detector_capability"] = nullptr;
+
+    const std::string path = createTemporaryFixture(
+        "promptbench_unknown_capability.json",
+        document.dump()
+    );
+
+    InspectionData data = loadInspectionFromJson(path);
+
+    InMemoryInspectionEnvironment environment(
+        std::move(data.inspection),
+        std::move(data.targets),
+        std::move(data.evidence),
+        std::move(data.detections)
+    );
+
+    const Observation observation = environment.observe();
+
+    REQUIRE(!observation.targets[0].coverage_status.has_value());
+    REQUIRE(!observation.targets[0].detector_capability.has_value());
+
+    std::filesystem::remove(path);
+
+    std::cout << "[PASS] Unknown coverage and detector capability preserved\n";
+}
+
 // Test 11: Nonexistent file
 void testNonexistentFile()
 {
-    const std::string path =
-        "/tmp/promptbench_nonexistent_fixture_12345.json";
+    const std::string path = "/tmp/promptbench_nonexistent_fixture_12345.json";
 
     std::filesystem::remove(path);
 
@@ -430,7 +449,8 @@ void testDuplicateCandidateIds()
 
     bool exception_thrown = false;
 
-    try {
+    try
+    {
         InspectionData data = loadInspectionFromJson(path);
 
         InMemoryInspectionEnvironment environment(
@@ -440,7 +460,8 @@ void testDuplicateCandidateIds()
             std::move(data.detections)
         );
     }
-    catch (const std::invalid_argument&) {
+    catch (const std::invalid_argument&)
+    {
         exception_thrown = true;
     }
 
@@ -468,7 +489,8 @@ void testInvalidCandidateReference()
 
     bool exception_thrown = false;
 
-    try {
+    try
+    {
         InspectionData data = loadInspectionFromJson(path);
 
         InMemoryInspectionEnvironment environment(
@@ -478,7 +500,8 @@ void testInvalidCandidateReference()
             std::move(data.detections)
         );
     }
-    catch (const std::invalid_argument&) {
+    catch (const std::invalid_argument&)
+    {
         exception_thrown = true;
     }
 
@@ -502,7 +525,8 @@ void testDuplicateTargetIdsThroughJson()
 
     bool exception_thrown = false;
 
-    try {
+    try
+    {
         InspectionData data = loadInspectionFromJson(path);
 
         InMemoryInspectionEnvironment environment(
@@ -512,7 +536,8 @@ void testDuplicateTargetIdsThroughJson()
             std::move(data.detections)
         );
     }
-    catch (const std::invalid_argument&) {
+    catch (const std::invalid_argument&)
+    {
         exception_thrown = true;
     }
 
@@ -536,7 +561,8 @@ void testDuplicateEvidenceIdsThroughJson()
 
     bool exception_thrown = false;
 
-    try {
+    try
+    {
         InspectionData data = loadInspectionFromJson(path);
 
         InMemoryInspectionEnvironment environment(
@@ -546,7 +572,8 @@ void testDuplicateEvidenceIdsThroughJson()
             std::move(data.detections)
         );
     }
-    catch (const std::invalid_argument&) {
+    catch (const std::invalid_argument&)
+    {
         exception_thrown = true;
     }
 
@@ -557,38 +584,102 @@ void testDuplicateEvidenceIdsThroughJson()
     std::cout << "[PASS] Duplicate evidence IDs rejected through JSON\n";
 }
 
+// Test 20: Missing Inspection Status Allowed for Snapshot
+void testMissingInspectionStatusAllowedForSnapshotInput()
+{
+    Json document = createValidDocument();
+    document["inspection"].erase("status");
+
+    InspectionData data = loadInspectionFromJsonString(document.dump());
+
+    REQUIRE(!data.inspection.status.has_value());
+
+    bool environment_rejected = false;
+
+    try
+    {
+        InMemoryInspectionEnvironment environment(
+            std::move(data.inspection),
+            std::move(data.targets),
+            std::move(data.evidence),
+            std::move(data.detections)
+        );
+    }
+    catch (const std::invalid_argument&)
+    {
+        environment_rejected = true;
+    }
+
+    REQUIRE(environment_rejected);
+
+    std::cout
+        << "[PASS] Missing status allowed for snapshot input "
+        << "but rejected by operational environment\n";
+}
+
+//Test 21: Json string loading test
+void testJsonStringLoading()
+{
+    const Json document = createValidDocument();
+
+    const InspectionData data = loadInspectionFromJsonString(document.dump());
+
+    REQUIRE(data.inspection.inspection_id == "INSP-TEST");
+    REQUIRE(data.inspection.status.has_value());
+    REQUIRE(*data.inspection.status == InspectionStatus::ACCEPTED);
+    REQUIRE(data.targets.size() == 1);
+    REQUIRE(data.evidence.size() == 1);
+    REQUIRE(data.detections.size() == 1);
+
+    bool invalid_document_rejected = false;
+
+    Json invalid = document;
+    invalid["targets"][0]["is_critical"] = "true";
+
+    try
+    {
+        loadInspectionFromJsonString(invalid.dump());
+    }
+    catch (const std::invalid_argument&)
+    {
+        invalid_document_rejected = true;
+    }
+
+    REQUIRE(invalid_document_rejected);
+
+    std::cout << "[PASS] In-memory JSON loading and shared validation\n";
+}
+
 } // namespace
 
 int main()
 {
-    try {
+    try
+    {
         testValidFixtureLoads();
         testExpectedRecordCounts();
         testDetectionConversion();
-
         testMissingTopLevelField();
         testIncorrectBooleanType();
         testUnknownEnumValue();
-
         testMalformedJson();
-        testMissingNestedField();
         testIncorrectTopLevelArrayType();
-
         testJsonFixtureInitialisesEnvironment();
-
+        testUnknownCoverageAndCapabilityPreserved();
         testNonexistentFile();
         testEmptyFile();
         testEmptyCollections();
-
         testMissingCandidateArray();
         testIncorrectCandidateElementType();
         testDuplicateCandidateIds();
-
         testInvalidCandidateReference();
         testDuplicateTargetIdsThroughJson();
         testDuplicateEvidenceIdsThroughJson();
+        testMissingInspectionStatusAllowedForSnapshotInput();
+        testJsonStringLoading();
     }
-    catch (const std::exception& error) {
+    catch (const std::exception& error)
+    {
         std::cerr << "[FAIL] " << error.what() << '\n';
         return 1;
     }

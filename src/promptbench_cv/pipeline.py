@@ -1,4 +1,5 @@
 import json
+from dataclasses import dataclass
 
 from .models import (
     Inspection,
@@ -7,16 +8,21 @@ from .models import (
     Classification,
     UnknownReason,
 )
-from .contracts import (
-    validate_inspection,
-    validate_agent_proposal,
-)
 from .prompt_builder import build_target_prompt
 from .model_adapter import ModelAdapter
+from .cpp_core_adapter import CppCoreAdapter
 
 
 class PipelineError(Exception):
     """Raised when the agent pipeline cannot process a model response."""
+
+
+@dataclass
+class AgentRunResult:
+    """Contains the model proposal and the authoritative C++ core result."""
+
+    proposal: AgentProposal
+    core_result: dict
 
 
 def _parse_proposal(
@@ -101,10 +107,9 @@ def run_agent(
     component_id: str,
     target_evidence: list[Evidence],
     adapter: ModelAdapter,
-) -> AgentProposal:
-    """Execute the agent pipeline for one target component."""
-
-    validate_inspection(inspection)
+    core_adapter: CppCoreAdapter,
+) -> AgentRunResult:
+    """Run the model and process its proposal through the C++ core."""
 
     prompt = build_target_prompt(
         inspection=inspection,
@@ -120,7 +125,13 @@ def run_agent(
         component_id=component_id,
     )
 
-    validate_agent_proposal(proposal, inspection)
+    core_result = core_adapter.evaluate_component(
+        inspection=inspection,
+        proposal=proposal,
+    )
 
-    return proposal
+    return AgentRunResult(
+        proposal=proposal,
+        core_result=core_result,
+    )
 

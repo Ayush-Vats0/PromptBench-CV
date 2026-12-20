@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <optional>
 
 namespace promptbench::environment {
 
@@ -29,7 +30,7 @@ enum class InspectionStatus {
 
 struct InspectionState {
     std::string inspection_id;
-    InspectionStatus status;
+    std::optional<InspectionStatus> status;
 };
 
 struct TargetState {
@@ -37,8 +38,8 @@ struct TargetState {
     TargetRole role;
     bool is_critical;
     VisibilityStatus visibility;
-    bool coverage_status;
-    bool detector_capability;
+    std::optional<bool> coverage_status;
+    std::optional<bool> detector_capability;
 };
 
 

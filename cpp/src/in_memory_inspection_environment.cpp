@@ -175,103 +175,125 @@ InMemoryInspectionEnvironment::InMemoryInspectionEnvironment(
       evidence_(std::move(evidence)),
       detections_(std::move(detections))
 {
-    if (inspection_.inspection_id.empty()) {
+    if (inspection_.inspection_id.empty())
+    {
         throw std::invalid_argument("Inspection ID cannot be empty.");
     }
 
-    if (!isValidInspectionStatus(inspection_.status)) {
-        throw std::invalid_argument("Inspection contains an invalid status.");
+    if (!inspection_.status.has_value() || !isValidInspectionStatus(*inspection_.status))
+    {
+        throw std::invalid_argument("Operational inspection must contain a valid status.");
     }
 
     std::unordered_set<std::string> target_ids;
 
-    for (const auto& target : targets_) {
+    for (const auto& target : targets_)
+    {
 
-        if (!isValidVisibilityStatus(target.visibility)) {
+        if (!isValidVisibilityStatus(target.visibility))
+        {
              throw std::invalid_argument("Target contains an invalid visibility status.");
         }
 
-        if (!isValidTargetRole(target.role)) {
+        if (!isValidTargetRole(target.role))
+        {
             throw std::invalid_argument("Target contains an invalid role.");
         }
 
-        if (target.component_id.empty()) {
+        if (target.component_id.empty())
+        {
             throw std::invalid_argument("Target component ID cannot be empty.");
         }
 
-        if (!target_ids.insert(target.component_id).second) {
+        if (!target_ids.insert(target.component_id).second)
+        {
             throw std::invalid_argument("Duplicate target component ID.");
         }
     }
 
     std::unordered_set<std::string> evidence_ids;
 
-    for (const auto& item : evidence_) {
-        if (item.evidence_id.empty()) {
+    for (const auto& item : evidence_)
+    {
+        if (item.evidence_id.empty())
+        {
             throw std::invalid_argument("Evidence ID cannot be empty.");
         }
 
-        if (!evidence_ids.insert(item.evidence_id).second) {
+        if (!evidence_ids.insert(item.evidence_id).second)
+        {
             throw std::invalid_argument("Duplicate evidence ID.");
         }
     }
 
     std::unordered_set<std::string> detection_ids;
 
-    for (const auto& detection : detections_) {
+    for (const auto& detection : detections_)
+    {
 
-        if (!isValidAssociationStatus(detection.association_status)){
+        if (!isValidAssociationStatus(detection.association_status))
+        {
             throw std::invalid_argument("Detection contains an invalid association status.");
         }
 
-        if (detection.detection_id.empty()) {
+        if (detection.detection_id.empty())
+        {
             throw std::invalid_argument("Detection ID cannot be empty.");
         }
 
-        if (!detection_ids.insert(detection.detection_id).second) {
+        if (!detection_ids.insert(detection.detection_id).second)
+        {
             throw std::invalid_argument("Duplicate detection ID.");
         }
 
-        if (evidence_ids.find(detection.evidence_id)
-            == evidence_ids.end()) {
+        if (evidence_ids.find(detection.evidence_id) == evidence_ids.end())
+        {
             throw std::invalid_argument("Detection references unknown evidence.");
         }
 
-        if (detection.association_status == AssociationStatus::RESOLVED) {
+        if (detection.association_status == AssociationStatus::RESOLVED)
+        {
 
-            if (detection.associated_component_id.empty()) {
+            if (detection.associated_component_id.empty())
+            {
                 throw std::invalid_argument("Resolved detection requires a target ID.");
             }
 
-            if (target_ids.find(detection.associated_component_id)
-                == target_ids.end()) {
+            if (target_ids.find(detection.associated_component_id) == target_ids.end())
+            {
                 throw std::invalid_argument("Resolved detection references unknown target.");
             }
 
-            if (!detection.candidate_component_ids.empty()) {
+            if (!detection.candidate_component_ids.empty())
+            {
                 throw std::invalid_argument("Resolved detection cannot have candidate targets.");
             }
         }
-        else if (detection.association_status
-                 == AssociationStatus::UNRESOLVED) {
+        else if (detection.association_status == AssociationStatus::UNRESOLVED)
+        {
 
-            if (!detection.associated_component_id.empty()) {
+            if (!detection.associated_component_id.empty())
+            {
                 throw std::invalid_argument("Unresolved detection cannot have a resolved target ID.");
             }
 
-            if (detection.candidate_component_ids.empty()) {
+            if (detection.candidate_component_ids.empty())
+            {
                 throw std::invalid_argument("Unresolved detection requires candidate targets.");
             }
 
             std::unordered_set<std::string> candidate_ids;
 
-            for (const auto& candidate : detection.candidate_component_ids) {
+            for (const auto& candidate : detection.candidate_component_ids)
+            {
 
-                 if (target_ids.find(candidate) == target_ids.end()) {
+                 if (target_ids.find(candidate) == target_ids.end())
+                 {
                      throw std::invalid_argument("Detection references unknown candidate target.");
                  }
 
-                 if (!candidate_ids.insert(candidate).second) {
+                 if (!candidate_ids.insert(candidate).second)
+                 {
                      throw std::invalid_argument("Detection contains duplicate candidate target IDs.");
                  }
             }
@@ -285,9 +307,10 @@ Observation InMemoryInspectionEnvironment::observe() const
 
     observation.inspection_id = inspection_.inspection_id;
 
-    observation.inspection_status = toString(inspection_.status);
+    observation.inspection_status = toString(*inspection_.status);
 
-    for (const auto& target : targets_) {
+    for (const auto& target : targets_)
+    {
         observation.targets.push_back(
             TargetObservation{
                 target.component_id,
@@ -300,9 +323,9 @@ Observation InMemoryInspectionEnvironment::observe() const
         );
     }
 
-    for (const auto& item : evidence_) {
-        observation.available_evidence_ids.push_back(
-            item.evidence_id);
+    for (const auto& item : evidence_)
+    {
+        observation.available_evidence_ids.push_back(item.evidence_id);
     }
 
     observation.available_actions = {
@@ -318,30 +341,45 @@ Observation InMemoryInspectionEnvironment::observe() const
     return observation;
 }
 
+InspectionSnapshot InMemoryInspectionEnvironment::snapshot() const
+{
+    return InspectionSnapshot{
+        inspection_,
+        targets_,
+        evidence_,
+        detections_
+    };
+}
+
 ActionResult InMemoryInspectionEnvironment::execute(
     const ActionRequest& request
 )
 {
-    if (request.request_id.empty()) {
+    if (request.request_id.empty())
+    {
         return rejected(
             request.request_id,
             "Request ID cannot be empty."
         );
     }
 
-    switch (request.action_type) {
+    switch (request.action_type)
+    {
 
-        case ActionType::INSPECT_TARGET: {
-            if (!hasOnlyTarget(request)
-                || request.target_component_id->empty()) {
+        case ActionType::INSPECT_TARGET:
+        {
+            if (!hasOnlyTarget(request) || request.target_component_id->empty())
+            {
                 return rejected(
                     request.request_id,
                     "INSPECT_TARGET requires only a valid target component ID."
                 );
             }
 
-            for (const auto& target : targets_) {
-                if (target.component_id == *request.target_component_id) {
+            for (const auto& target : targets_)
+            {
+                if (target.component_id == *request.target_component_id)
+                {
 
                     return ActionResult{
                         request.request_id,
@@ -358,16 +396,20 @@ ActionResult InMemoryInspectionEnvironment::execute(
             );
         }
 
-        case ActionType::RETRIEVE_EVIDENCE: {
-            if (!hasOnlyEvidence(request) || request.evidence_id->empty()) {
+        case ActionType::RETRIEVE_EVIDENCE:
+        {
+            if (!hasOnlyEvidence(request) || request.evidence_id->empty())
+            {
                 return rejected(
                     request.request_id,
                     "RETRIEVE_EVIDENCE requires only a valid evidence ID."
                 );
             }
 
-            for (const auto& item : evidence_) {
-                if (item.evidence_id == *request.evidence_id) {
+            for (const auto& item : evidence_)
+            {
+                if (item.evidence_id == *request.evidence_id)
+                {
                     return ActionResult{
                         request.request_id,
                         ActionStatus::SUCCESS,
@@ -383,18 +425,20 @@ ActionResult InMemoryInspectionEnvironment::execute(
             );
         }
 
-        case ActionType::INSPECT_DETECTION: {
-            if (!hasOnlyDetection(request) || request.detection_id->empty()) {
+        case ActionType::INSPECT_DETECTION:
+        {
+            if (!hasOnlyDetection(request) || request.detection_id->empty())
+            {
                 return rejected(
                     request.request_id,
                     "INSPECT_DETECTION requires only a valid detection ID."
                 );
             }
 
-            for (const auto& detection : detections_) {
-                if (detection.detection_id
-                    == *request.detection_id) {
-
+            for (const auto& detection : detections_)
+            {
+                if (detection.detection_id == *request.detection_id)
+                {
                     return ActionResult{
                         request.request_id,
                         ActionStatus::SUCCESS,
@@ -410,17 +454,20 @@ ActionResult InMemoryInspectionEnvironment::execute(
             );
         }
 
-        case ActionType::VERIFY_ASSOCIATION: {
-            if (!hasOnlyDetection(request) || request.detection_id->empty()) {
+        case ActionType::VERIFY_ASSOCIATION:
+        {
+            if (!hasOnlyDetection(request) || request.detection_id->empty())
+            {
                 return rejected(
                     request.request_id,
                     "VERIFY_ASSOCIATION requires only a valid detection ID."
                 );
             }
 
-            for (const auto& detection : detections_) {
-                if (detection.detection_id == *request.detection_id) {
-
+            for (const auto& detection : detections_)
+            {
+                if (detection.detection_id == *request.detection_id)
+                {
                     AssociationVerification verification{
                         detection.association_status,
                         detection.associated_component_id,
@@ -442,8 +489,10 @@ ActionResult InMemoryInspectionEnvironment::execute(
             );
         }
 
-          case ActionType::REQUEST_REINSPECTION: {
-              if (!hasOnlyTarget(request) || request.target_component_id->empty()) {
+          case ActionType::REQUEST_REINSPECTION:
+          {
+              if (!hasOnlyTarget(request) || request.target_component_id->empty())
+              {
                  return rejected(
                      request.request_id,
                      "REQUEST_REINSPECTION requires only a valid target component ID."
@@ -452,14 +501,17 @@ ActionResult InMemoryInspectionEnvironment::execute(
 
                bool target_exists = false;
 
-               for (const auto& target : targets_) {
-                   if (target.component_id == *request.target_component_id) {
+               for (const auto& target : targets_)
+               {
+                   if (target.component_id == *request.target_component_id)
+                   {
                        target_exists = true;
                             break;
-                    }
+                   }
                }
 
-               if (!target_exists) {
+               if (!target_exists)
+               {
                   return rejected(
                       request.request_id,
                       "Unknown target component ID."
@@ -481,10 +533,10 @@ ActionResult InMemoryInspectionEnvironment::execute(
                };
            }
 
-           case ActionType::SUBMIT_CLASSIFICATION: {
-               if (!hasOnlyClassification(request)
-                   || request.target_component_id->empty()
-                   || request.proposed_classification->empty()) {
+           case ActionType::SUBMIT_CLASSIFICATION:
+           {
+               if (!hasOnlyClassification(request) || request.target_component_id->empty() || request.proposed_classification->empty())
+               {
                   return rejected(
                       request.request_id,
                       "SUBMIT_CLASSIFICATION requires a target ID and classification only."
@@ -493,7 +545,8 @@ ActionResult InMemoryInspectionEnvironment::execute(
 
                const std::string& classification = *request.proposed_classification;
 
-               if (classification != "PRESENT" && classification != "ABSENT" && classification != "UNKNOWN") {
+               if (classification != "PRESENT" && classification != "ABSENT" && classification != "UNKNOWN")
+               {
                  return rejected(
                      request.request_id,
                      "Unsupported classification value."
@@ -502,14 +555,17 @@ ActionResult InMemoryInspectionEnvironment::execute(
 
                bool target_exists = false;
 
-               for (const auto& target : targets_) {
-                  if (target.component_id == *request.target_component_id) {
+               for (const auto& target : targets_)
+               {
+                  if (target.component_id == *request.target_component_id)
+                  {
                       target_exists = true;
                      break;
                   }
                 }
 
-               if (!target_exists) {
+               if (!target_exists)
+               {
                  return rejected(
                      request.request_id,
                      "Unknown target component ID."
@@ -532,8 +588,10 @@ ActionResult InMemoryInspectionEnvironment::execute(
                };
             }
 
-            case ActionType::ESCALATE_REVIEW: {
-                if (!hasOnlyReason(request) || request.target_component_id->empty() || request.reason->empty()) {
+            case ActionType::ESCALATE_REVIEW:
+            {
+                if (!hasOnlyReason(request) || request.target_component_id->empty() || request.reason->empty())
+                {
                   return rejected(
                       request.request_id,
                       "ESCALATE_REVIEW requires a target ID and nonempty reason only."
@@ -542,14 +600,17 @@ ActionResult InMemoryInspectionEnvironment::execute(
 
                 bool target_exists = false;
 
-                for (const auto& target : targets_) {
-                    if (target.component_id == *request.target_component_id) {
+                for (const auto& target : targets_)
+                {
+                    if (target.component_id == *request.target_component_id)
+                    {
                         target_exists = true;
                        break;
                     }
                  }
 
-                 if (!target_exists) {
+                 if (!target_exists)
+                 {
                    return rejected(
                        request.request_id,
                        "Unknown target component ID."

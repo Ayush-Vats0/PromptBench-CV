@@ -16,6 +16,7 @@ Thumbs.db
 *.zip
 temp/
 temp.sh
+temp2.sh
 
 # Python bytecode and cache
 __pycache__/

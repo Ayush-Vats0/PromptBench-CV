@@ -20,9 +20,9 @@ public:
 
     Observation observe() const override;
 
-    ActionResult execute(
-        const ActionRequest& request
-    ) override;
+    InspectionSnapshot snapshot() const override;
+
+    ActionResult execute(const ActionRequest& request) override;
 
 private:
     InspectionState inspection_;
@@ -36,4 +36,3 @@ private:
 };
 
 } // namespace promptbench::environment
-

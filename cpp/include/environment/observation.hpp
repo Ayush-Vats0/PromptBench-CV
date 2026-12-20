@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <optional>
 
 namespace promptbench::environment {
 
@@ -10,8 +11,8 @@ struct TargetObservation {
     std::string role;
     std::string visibility;
     bool is_critical;
-    bool coverage_status;
-    bool detector_capability;
+    std::optional<bool> coverage_status;
+    std::optional<bool> detector_capability;
 };
 
 struct Observation {

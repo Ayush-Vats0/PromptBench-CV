@@ -3,6 +3,7 @@
 #include "environment/in_memory_inspection_environment.hpp"
 #include "environment/inspection_environment.hpp"
 #include "environment/observation.hpp"
+#include "environment/inspection_snapshot.hpp"
 #include <iostream>
 #include <stdexcept>
 #include <type_traits>
@@ -141,8 +142,8 @@ void testObservation()
     REQUIRE(observation.targets[0].role == "PRIMARY");
     REQUIRE(observation.targets[0].visibility == "ADEQUATE");
     REQUIRE(observation.targets[0].is_critical);
-    REQUIRE(observation.targets[0].coverage_status);
-    REQUIRE(observation.targets[0].detector_capability);
+    REQUIRE(observation.targets[0].coverage_status.has_value() && *observation.targets[0].coverage_status);
+    REQUIRE(observation.targets[0].detector_capability.has_value() && *observation.targets[0].detector_capability);
 
     REQUIRE(observation.targets[1].component_id == "LEG-02");
     REQUIRE(observation.targets[1].role == "SUPPLEMENTARY");
@@ -155,6 +156,95 @@ void testObservation()
     REQUIRE(observation.available_actions.size() == 7);
 
     REQUIRE(observation.inspection_status == "ACCEPTED");
+}
+
+// Snapshot contains the complete environment state
+void testSnapshotContents()
+{
+    auto environment = createEnvironment();
+
+    const InspectionSnapshot snapshot = environment.snapshot();
+
+    // Inspection
+    REQUIRE(snapshot.inspection().inspection_id == "INSP-001");
+    REQUIRE(snapshot.inspection().status == InspectionStatus::ACCEPTED);
+
+    // Targets
+    REQUIRE(snapshot.targets().size() == 2);
+    REQUIRE(snapshot.targets()[0].component_id == "LEG-01");
+    REQUIRE(snapshot.targets()[1].component_id == "LEG-02");
+
+    // Evidence
+    REQUIRE(snapshot.evidence().size() == 2);
+    REQUIRE(snapshot.evidence()[0].evidence_id == "EV-001");
+    REQUIRE(snapshot.evidence()[1].evidence_id == "EV-002");
+
+    // Detections
+    REQUIRE(snapshot.detections().size() == 2);
+    REQUIRE(snapshot.detections()[0].detection_id == "DET-001");
+    REQUIRE(
+        snapshot.detections()[0].association_status ==
+        AssociationStatus::RESOLVED
+    );
+
+    REQUIRE(snapshot.detections()[1].detection_id == "DET-002");
+    REQUIRE(snapshot.detections()[1].association_status == AssociationStatus::UNRESOLVED);
+}
+
+// Snapshot remains independent after environment mutation
+void testSnapshotIndependence()
+{
+    auto environment = createEnvironment();
+
+    const InspectionSnapshot snapshot = environment.snapshot();
+
+    // Mutate the environment through an existing write action.
+    ActionRequest request{};
+    request.request_id = "REQ-SNAPSHOT-001";
+    request.action_type = ActionType::ESCALATE_REVIEW;
+    request.target_component_id = "LEG-01";
+    request.reason = "Snapshot independence test.";
+
+    const ActionResult result = environment.execute(request);
+
+    expectStatus(result, ActionStatus::SUCCESS);
+
+    // The live environment should now reflect the escalation.
+    REQUIRE(environment.observe().inspection_status == "REVIEW_REQUIRED");
+
+    // The previously created snapshot must retain its original state.
+    REQUIRE(snapshot.inspection().status == InspectionStatus::ACCEPTED);
+}
+
+// Snapshot creation does not mutate the environment
+void testSnapshotCreationDoesNotMutateEnvironment()
+{
+    auto environment = createEnvironment();
+
+    const InspectionSnapshot before = environment.snapshot();
+
+    // Create another snapshot.
+    const InspectionSnapshot created = environment.snapshot();
+
+    const InspectionSnapshot after = environment.snapshot();
+
+    (void)created;
+
+    // Inspection remains unchanged.
+    REQUIRE(before.inspection().inspection_id == after.inspection().inspection_id);
+
+    REQUIRE(before.inspection().status == after.inspection().status);
+
+    // Collection sizes and representative IDs remain unchanged.
+    REQUIRE(before.targets().size() == after.targets().size());
+    REQUIRE(before.evidence().size() == after.evidence().size());
+    REQUIRE(before.detections().size() == after.detections().size());
+
+    REQUIRE(before.targets()[0].component_id == after.targets()[0].component_id);
+
+    REQUIRE(before.evidence()[0].evidence_id == after.evidence()[0].evidence_id);
+
+    REQUIRE(before.detections()[0].detection_id == after.detections()[0].detection_id);
 }
 
 // INSPECT_TARGET tests.
@@ -1529,6 +1619,9 @@ void testInvalidVisibilityStatusRejected()
 int main()
 {
     testObservation();
+    testSnapshotContents();
+    testSnapshotIndependence();
+    testSnapshotCreationDoesNotMutateEnvironment();
     testInspectTarget();
     testRetrieveEvidence();
     testInspectDetection();

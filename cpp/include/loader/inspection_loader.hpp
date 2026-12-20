@@ -16,4 +16,6 @@ struct InspectionData {
 
 InspectionData loadInspectionFromJson(const std::string& file_path);
 
+InspectionData loadInspectionFromJsonString(const std::string& json_text);
+
 } // namespace promptbench::environment
