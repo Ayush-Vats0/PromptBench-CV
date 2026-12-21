@@ -1,0 +1,83 @@
+{
+  "case_id": "TC-010",
+  "description": "Positive corrosion finding on the target with traceable target-specific evidence",
+  "agent_input": {
+    "inspection": {
+      "inspection": {
+        "inspection_id": "INSP-TC-010"
+      },
+      "targets": [
+        {
+          "component_id": "LEG-13",
+          "role": "PRIMARY",
+          "is_critical": true,
+          "visibility": "ADEQUATE",
+          "coverage_status": true,
+          "detector_capability": true
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-011",
+          "source_reference": "synthetic-image-010.jpg",
+          "provenance": "synthetic-fixture"
+        }
+      ],
+      "detections": [
+        {
+          "detection_id": "DET-010",
+          "defect_type": "CORROSION",
+          "evidence_id": "EV-011",
+          "associated_component_id": "LEG-13",
+          "association_status": "RESOLVED",
+          "candidate_component_ids": []
+        }
+      ]
+    },
+    "target_evidence": [
+      {
+        "component_id": "LEG-13",
+        "evidence_ids": ["EV-011"]
+      }
+    ]
+  },
+  "mock_responses": [
+    {
+      "component_id": "LEG-13",
+      "raw_response": "{\"classification\":\"PRESENT\",\"evidence_references\":[\"EV-011\"],\"reasoning_summary\":\"Visible corrosion evidence is associated with the specified target component.\",\"unknown_reason\":null}"
+    }
+  ],
+  "evaluator_data": {
+    "ground_truth": [
+      {
+        "component_id": "LEG-13",
+        "corrosion_present": true,
+        "definitive_classification_expected": true
+      }
+    ],
+    "expected_component_results": [
+      {
+        "component_id": "LEG-13",
+        "classification": "PRESENT",
+        "unknown_reason": null,
+        "supporting_evidence_ids": ["EV-011"]
+      }
+    ],
+    "expected_inspection_status": "ACCEPTED",
+    "association_adjudications": [
+      {
+        "finding_id": "DET-010",
+        "association_adjudicated": true,
+        "association_matches_ground_truth": true
+      }
+    ],
+    "expected_execution_outcomes": [
+      {
+        "component_id": "LEG-13",
+        "expected_stage": "MODEL_INVOKED",
+        "expected_reason": null
+      }
+    ],
+    "failure_tags": []
+  }
+}

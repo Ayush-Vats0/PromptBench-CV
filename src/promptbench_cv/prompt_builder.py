@@ -4,7 +4,7 @@ from .models import (
     Classification,
     AssociationStatus,
 )
-from .contracts import ContractError, validate_inspection
+from .contracts import ContractError
 
 
 def build_target_prompt(
@@ -13,8 +13,6 @@ def build_target_prompt(
     target_evidence: list[Evidence],
 ) -> str:
     """Build a classification prompt using target-scoped evidence."""
-
-    validate_inspection(inspection)
 
     target = next(
         (

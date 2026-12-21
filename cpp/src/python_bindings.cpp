@@ -1,5 +1,4 @@
 #include "integration/agent_processing_facade.hpp"
-
 #include <pybind11/pybind11.h>
 #include <string>
 
@@ -37,4 +36,17 @@ PYBIND11_MODULE(_promptbench_core, module)
         py::arg("inspection_json"),
         "Evaluate inspection-level unresolved associations."
     );
+
+     module.def(
+         "validate_inspection",
+         [](const std::string& inspection_json) {
+
+             const promptbench::integration::AgentProcessingFacade facade;
+
+             return facade.validateInspection(inspection_json);
+         },
+         py::arg("inspection_json"),
+         "Validate inspection integrity."
+);
+
 }

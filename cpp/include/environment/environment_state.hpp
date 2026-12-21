@@ -56,7 +56,7 @@ struct DetectionState {
 
     AssociationStatus association_status;
 
-    std::string associated_component_id;
+    std::optional<std::string> associated_component_id;
     std::vector<std::string> candidate_component_ids;
 };
 

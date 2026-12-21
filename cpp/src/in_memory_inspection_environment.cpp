@@ -254,12 +254,12 @@ InMemoryInspectionEnvironment::InMemoryInspectionEnvironment(
         if (detection.association_status == AssociationStatus::RESOLVED)
         {
 
-            if (detection.associated_component_id.empty())
+            if (!detection.associated_component_id.has_value())
             {
                 throw std::invalid_argument("Resolved detection requires a target ID.");
             }
 
-            if (target_ids.find(detection.associated_component_id) == target_ids.end())
+            if (target_ids.find(*detection.associated_component_id) == target_ids.end())
             {
                 throw std::invalid_argument("Resolved detection references unknown target.");
             }
@@ -272,7 +272,7 @@ InMemoryInspectionEnvironment::InMemoryInspectionEnvironment(
         else if (detection.association_status == AssociationStatus::UNRESOLVED)
         {
 
-            if (!detection.associated_component_id.empty())
+            if (detection.associated_component_id.has_value())
             {
                 throw std::invalid_argument("Unresolved detection cannot have a resolved target ID.");
             }
@@ -470,7 +470,7 @@ ActionResult InMemoryInspectionEnvironment::execute(
                 {
                     AssociationVerification verification{
                         detection.association_status,
-                        detection.associated_component_id,
+                        detection.associated_component_id.value_or(""),
                         detection.candidate_component_ids
                     };
 

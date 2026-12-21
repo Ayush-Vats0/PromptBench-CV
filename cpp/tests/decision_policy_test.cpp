@@ -124,6 +124,7 @@ std::vector<environment::TargetState> createTargets(
     return targets;
 }
 
+
 environment::DetectionState createUnresolvedDetection(
     const std::string& detection_id,
     const std::string& evidence_id,
@@ -131,13 +132,14 @@ environment::DetectionState createUnresolvedDetection(
     const std::string& defect_type = "CORROSION"
 )
 {
-    return createDetection(
+    return {
+        detection_id,
         defect_type,
         evidence_id,
         environment::AssociationStatus::UNRESOLVED,
-        {},
+        std::nullopt,
         std::move(candidate_ids)
-    );
+    };
 }
 
 // Test 1: Confirmed corrosion overrides a contradictory ABSENT proposal.
@@ -432,6 +434,12 @@ void testUnresolvedAssociationsWithinThreshold() {
         )
     };
 
+    REQUIRE(detections.size() == 2);
+    REQUIRE(detections[0].candidate_component_ids.size() == 1);
+    REQUIRE(detections[1].candidate_component_ids.size() == 1);
+    REQUIRE(detections[0].candidate_component_ids[0] == "COMP-0");
+    REQUIRE(detections[1].candidate_component_ids[0] == "COMP-1");
+
     auto snapshot = createSnapshot(
         std::move(targets),
         std::move(detections)
@@ -439,10 +447,7 @@ void testUnresolvedAssociationsWithinThreshold() {
 
     const auto decision = policy.evaluateInspection(snapshot);
 
-    REQUIRE(
-        decision.status ==
-        environment::InspectionStatus::ACCEPTED_WITH_EXCEPTIONS
-    );
+    REQUIRE(decision.status == environment::InspectionStatus::ACCEPTED_WITH_EXCEPTIONS);
     REQUIRE(decision.unresolved_association_count == 2);
     REQUIRE(decision.review_reasons.empty());
 }
@@ -478,12 +483,11 @@ void testPrimaryThresholdExceeded()
 {
     DecisionPolicy policy;
 
-    auto targets = createTargets(20, 10);
+    auto targets = createTargets(10, 4);
 
     std::vector<environment::DetectionState> detections
     {
-        createUnresolvedDetection("DET-1", "EVD-1", {"COMP-0"}),
-        createUnresolvedDetection("DET-2", "EVD-2", {"COMP-1"})
+        createUnresolvedDetection("DET-1", "EVD-1", {"COMP-0"})
     };
 
     auto snapshot = createSnapshot(
@@ -494,11 +498,38 @@ void testPrimaryThresholdExceeded()
     const auto decision = policy.evaluateInspection(snapshot);
 
     REQUIRE(decision.status == environment::InspectionStatus::REVIEW_REQUIRED);
-    REQUIRE(decision.unresolved_association_count == 2);
+    REQUIRE(decision.unresolved_association_count == 1);
     REQUIRE(decision.review_reasons.size() == 1);
 }
 
-// Test 15: Critical Primary Unresolved Requires Review
+// Test 15: Small denominator requires review
+void testSmallDenominatorRequiresReview()
+{
+    DecisionPolicy policy;
+
+    // N = 2, P = 1.
+    auto targets = createTargets(2, 1);
+
+    // One unresolved supplementary target.
+    std::vector<environment::DetectionState> detections
+    {
+        createUnresolvedDetection("DET-1", "EVD-1", {"COMP-1"})
+    };
+
+    auto snapshot = createSnapshot(
+        std::move(targets),
+        std::move(detections)
+    );
+
+    const auto decision = policy.evaluateInspection(snapshot);
+
+    REQUIRE(decision.status == environment::InspectionStatus::REVIEW_REQUIRED);
+    REQUIRE(decision.unresolved_association_count == 1);
+    REQUIRE(decision.review_reasons.size() == 1);
+    REQUIRE(decision.review_reasons[0] == "Overall unresolved-association threshold exceeded.");
+}
+
+// Test 16: Critical Primary Unresolved Requires Review
 void testCriticalPrimaryUnresolvedRequiresReview()
 {
     DecisionPolicy policy;
@@ -524,7 +555,7 @@ void testCriticalPrimaryUnresolvedRequiresReview()
     REQUIRE(decision.review_reasons[1] == "Critical primary target has an unresolved association.");
 }
 
-// Test 16: Multiple Detections For Same Target Count Once
+// Test 17: Multiple Detections For Same Target Count Once
 void testMultipleDetectionsForSameTargetCountOnce()
 {
     DecisionPolicy policy;
@@ -549,7 +580,7 @@ void testMultipleDetectionsForSameTargetCountOnce()
     REQUIRE(decision.unresolved_association_count == 1);
 }
 
-// Test 17: Unresolved Non Corrosion Detection is Include
+// Test 18: Unresolved Non Corrosion Detection is Include
 void testUnresolvedNonCorrosionDetectionIsIncluded()
 {
     DecisionPolicy policy;
@@ -596,6 +627,7 @@ int main()
         testUnresolvedAssociationsWithinThreshold();
         testOverallThresholdExceeded();
         testPrimaryThresholdExceeded();
+        testSmallDenominatorRequiresReview();
         testCriticalPrimaryUnresolvedRequiresReview();
         testMultipleDetectionsForSameTargetCountOnce();
         testUnresolvedNonCorrosionDetectionIsIncluded();

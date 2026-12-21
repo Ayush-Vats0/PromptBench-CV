@@ -60,7 +60,7 @@ void testDetectionConversion()
     REQUIRE(resolved.candidate_component_ids.empty());
 
     REQUIRE(unresolved.association_status == AssociationStatus::UNRESOLVED);
-    REQUIRE(unresolved.associated_component_id.empty());
+    REQUIRE(!unresolved.associated_component_id.has_value());
     REQUIRE(unresolved.candidate_component_ids.size() == 2);
 
     std::cout << "[PASS] Detection conversion\n";
@@ -478,7 +478,7 @@ void testInvalidCandidateReference()
     Json document = createValidDocument();
 
     document["detections"][0]["association_status"] = "UNRESOLVED";
-    document["detections"][0]["associated_component_id"] = "";
+    document["detections"][0]["associated_component_id"] = nullptr;
     document["detections"][0]["candidate_component_ids"] = {
         "LEG-NONEXISTENT"
     };
@@ -650,6 +650,27 @@ void testJsonStringLoading()
     std::cout << "[PASS] In-memory JSON loading and shared validation\n";
 }
 
+// Test 22: Semantic Integrity Deferred to Validator
+void testSemanticIntegrityDeferredToValidator()
+{
+    Json document = createValidDocument();
+
+    document["inspection"]["inspection_id"] = "   ";
+    document["targets"][0]["component_id"] = "";
+    document["evidence"][0]["evidence_id"] = "";
+    document["detections"][0]["detection_id"] = "";
+
+    InspectionData data = loadInspectionFromJsonString(document.dump());
+
+    REQUIRE(data.inspection.inspection_id == "   ");
+    REQUIRE(data.targets[0].component_id.empty());
+    REQUIRE(data.evidence[0].evidence_id.empty());
+    REQUIRE(data.detections[0].detection_id.empty());
+
+    std::cout
+        << "[PASS] Semantic integrity checks deferred to validator\n";
+}
+
 } // namespace
 
 int main()
@@ -677,6 +698,7 @@ int main()
         testDuplicateEvidenceIdsThroughJson();
         testMissingInspectionStatusAllowedForSnapshotInput();
         testJsonStringLoading();
+        testSemanticIntegrityDeferredToValidator();
     }
     catch (const std::exception& error)
     {

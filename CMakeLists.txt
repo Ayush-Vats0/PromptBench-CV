@@ -27,6 +27,7 @@ add_library(promptbench_environment
     cpp/src/decision_policy.cpp
     cpp/src/evaluation_engine.cpp
     cpp/src/agent_processing_facade.cpp
+    cpp/src/inspection_integrity_validator.cpp
 )
 
 set_target_properties(
@@ -98,6 +99,14 @@ target_compile_definitions(agent_processing_facade_test
         PROMPTBENCH_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/fixtures"
 )
 
+add_executable(inspection_integrity_validator_test
+    cpp/tests/inspection_integrity_validator_test.cpp
+)
+
+target_link_libraries(inspection_integrity_validator_test
+    PRIVATE promptbench_environment
+)
+
 pybind11_add_module(
     _promptbench_core
     cpp/src/python_bindings.cpp
@@ -140,4 +149,8 @@ add_test(
 add_test(
     NAME agent_processing_facade_test
     COMMAND agent_processing_facade_test
+)
+add_test(
+    NAME inspection_integrity_validator_test
+    COMMAND inspection_integrity_validator_test
 )

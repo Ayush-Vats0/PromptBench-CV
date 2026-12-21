@@ -1,0 +1,124 @@
+{
+  "case_id": "TC-006",
+  "description": "Nearby corrosion is associated with a supplementary component while the primary target is obscured and cannot be assessed.",
+  "agent_input": {
+    "inspection": {
+      "inspection": {
+        "inspection_id": "INSP-TC-006"
+      },
+      "targets": [
+        {
+          "component_id": "LEG-07",
+          "role": "PRIMARY",
+          "is_critical": true,
+          "visibility": "INADEQUATE",
+          "coverage_status": false,
+          "detector_capability": true
+        },
+        {
+          "component_id": "LEG-08",
+          "role": "SUPPLEMENTARY",
+          "is_critical": false,
+          "visibility": "ADEQUATE",
+          "coverage_status": true,
+          "detector_capability": true
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-006A",
+          "source_reference": "synthetic-image-TC-006A.jpg",
+          "provenance": "synthetic-fixture"
+        },
+        {
+          "evidence_id": "EV-006B",
+          "source_reference": "synthetic-image-TC-006B.jpg",
+          "provenance": "synthetic-fixture"
+        }
+      ],
+      "detections": [
+        {
+          "detection_id": "DET-006",
+          "defect_type": "CORROSION",
+          "evidence_id": "EV-006B",
+          "associated_component_id": "LEG-08",
+          "association_status": "RESOLVED",
+          "candidate_component_ids": []
+        }
+      ]
+    },
+    "target_evidence": [
+      {
+        "component_id": "LEG-07",
+        "evidence_ids": ["EV-006A"]
+      },
+      {
+        "component_id": "LEG-08",
+        "evidence_ids": ["EV-006B"]
+      }
+    ]
+  },
+  "mock_responses": [
+    {
+      "component_id": "LEG-07",
+      "raw_response": "{\"classification\":\"UNKNOWN\",\"evidence_references\":[\"EV-006A\"],\"reasoning_summary\":\"The primary target is obscured and cannot be independently assessed. Corrosion detected on another component cannot establish its condition.\",\"unknown_reason\":\"INSUFFICIENT_VISIBILITY\"}"
+    },
+    {
+      "component_id": "LEG-08",
+      "raw_response": "{\"classification\":\"PRESENT\",\"evidence_references\":[\"EV-006B\"],\"reasoning_summary\":\"Corrosion evidence is associated with this supplementary component.\",\"unknown_reason\":null}"
+    }
+  ],
+  "evaluator_data": {
+    "ground_truth": [
+      {
+        "component_id": "LEG-07",
+        "corrosion_present": false,
+        "definitive_classification_expected": false
+      },
+      {
+        "component_id": "LEG-08",
+        "corrosion_present": true,
+        "definitive_classification_expected": true
+      }
+    ],
+    "expected_component_results": [
+      {
+        "component_id": "LEG-07",
+        "classification": "UNKNOWN",
+        "unknown_reason": "INSUFFICIENT_VISIBILITY",
+        "supporting_evidence_ids": []
+      },
+      {
+        "component_id": "LEG-08",
+        "classification": "PRESENT",
+        "unknown_reason": null,
+        "supporting_evidence_ids": ["EV-006B"]
+      }
+    ],
+    "expected_inspection_status": "ACCEPTED",
+    "association_adjudications": [
+      {
+        "finding_id": "DET-006",
+        "association_adjudicated": true,
+        "association_matches_ground_truth": true
+      }
+    ],
+     "expected_execution_outcomes": [
+      {
+        "component_id": "LEG-07",
+        "expected_stage": "MODEL_INVOKED",
+        "expected_reason": null
+      },
+      {
+        "component_id": "LEG-08",
+        "expected_stage": "MODEL_INVOKED",
+        "expected_reason": null
+      }
+    ],
+    "failure_tags": [
+      "CROSS_COMPONENT_EVIDENCE_ISOLATION",
+      "TARGET_OBSCURED"
+    ]
+  }
+}
+

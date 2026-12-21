@@ -88,7 +88,7 @@ InMemoryInspectionEnvironment createEnvironment()
             "CORROSION",
             "EV-002",
             AssociationStatus::UNRESOLVED,
-            "",
+            std::nullopt,
             {"LEG-01", "LEG-02"}
         }
     };

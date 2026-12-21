@@ -112,6 +112,47 @@ void testInspectionEvaluation()
     std::cout<< "[PASS] Inspection-level evaluation returns aggregate decision\n";
 }
 
+void testValidInspectionIntegrity()
+{
+    promptbench::integration::AgentProcessingFacade facade;
+
+    const Json result = Json::parse(facade.validateInspection(loadFixture()));
+
+    require(result.at("status") == "VALID", "Expected valid inspection.");
+
+    require(result.at("issues").empty(), "Valid inspection should have no issues.");
+
+    std::cout<< "[PASS] Valid inspection passes façade integrity validation\n";
+}
+
+void testInvalidInspectionIntegrity()
+{
+    promptbench::integration::AgentProcessingFacade facade;
+
+    Json inspection = Json::parse(loadFixture());
+
+    inspection["inspection"]["inspection_id"] = "   ";
+
+    const Json result = Json::parse(facade.validateInspection(inspection.dump()));
+
+    require(result.at("status") == "INVALID", "Expected invalid inspection.");
+
+    bool found_expected_issue = false;
+
+    for (const auto& issue : result.at("issues"))
+    {
+        if (issue.at("code") == "EMPTY_INSPECTION_ID")
+        {
+            found_expected_issue = true;
+            break;
+        }
+    }
+
+    require(found_expected_issue, "Expected EMPTY_INSPECTION_ID issue.");
+
+    std::cout<< "[PASS] Invalid inspection returns structured integrity issue\n";
+}
+
 } // namespace
 
 int main()
@@ -121,7 +162,8 @@ int main()
         testValidProposalProducesClassification();
         testInvalidProposalDoesNotProduceClassification();
         testInspectionEvaluation();
-
+        testValidInspectionIntegrity();
+        testInvalidInspectionIntegrity();
         std::cout<< "\nAll agent processing façade tests passed.\n";
 
         return 0;

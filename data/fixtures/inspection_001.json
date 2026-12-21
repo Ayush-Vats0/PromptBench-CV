@@ -47,7 +47,7 @@
       "defect_type": "CORROSION",
       "evidence_id": "EV-002",
       "association_status": "UNRESOLVED",
-      "associated_component_id": "",
+      "associated_component_id": null,
       "candidate_component_ids": [
         "LEG-01",
         "LEG-02"

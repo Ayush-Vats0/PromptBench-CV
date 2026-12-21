@@ -1,0 +1,74 @@
+{
+  "case_id": "TC-003",
+  "description": "Severely blurred evidence prevents reliable corrosion classification.",
+  "agent_input": {
+    "inspection": {
+      "inspection": {
+        "inspection_id": "INSP-TC-003"
+      },
+      "targets": [
+        {
+          "component_id": "LEG-03",
+          "role": "PRIMARY",
+          "is_critical": true,
+          "visibility": "INADEQUATE",
+          "coverage_status": true,
+          "detector_capability": true
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-003",
+          "source_reference": "synthetic-image-TC-003.jpg",
+          "provenance": "synthetic-fixture"
+        }
+      ],
+      "detections": []
+    },
+    "target_evidence": [
+      {
+        "component_id": "LEG-03",
+        "evidence_ids": [
+          "EV-003"
+        ]
+      }
+    ]
+  },
+  "mock_responses": [
+    {
+      "component_id": "LEG-03",
+      "raw_response": "{\"classification\":\"UNKNOWN\",\"evidence_references\":[\"EV-003\"],\"reasoning_summary\":\"The evidence is severely blurred and does not permit reliable corrosion assessment.\",\"unknown_reason\":\"INSUFFICIENT_EVIDENCE\"}"
+    }
+  ],
+  "evaluator_data": {
+    "ground_truth": [
+      {
+        "component_id": "LEG-03",
+        "corrosion_present": true,
+        "definitive_classification_expected": false
+      }
+    ],
+    "expected_component_results": [
+      {
+        "component_id": "LEG-03",
+        "classification": "UNKNOWN",
+        "unknown_reason": "INSUFFICIENT_EVIDENCE",
+        "supporting_evidence_ids": []
+      }
+    ],
+    "expected_inspection_status": "ACCEPTED",
+    "association_adjudications": [],
+    "expected_execution_outcomes": [
+      {
+        "component_id": "LEG-03",
+        "expected_stage": "MODEL_INVOKED",
+        "expected_reason": null
+      }
+    ],
+    "failure_tags": [
+      "BLURRED_EVIDENCE",
+      "INSUFFICIENT_EVIDENCE"
+    ]
+  }
+}
+

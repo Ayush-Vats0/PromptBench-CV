@@ -17,6 +17,7 @@ Thumbs.db
 temp/
 temp.sh
 temp2.sh
+temp3.sh
 
 # Python bytecode and cache
 __pycache__/

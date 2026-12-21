@@ -1,0 +1,131 @@
+{
+  "case_id": "TC-009",
+  "description": "A corrosion finding is reliably associated with a supplementary component. The primary target has complete coverage and independent assessment, so the supplementary finding must not contaminate its classification.",
+  "agent_input": {
+    "inspection": {
+      "inspection": {
+        "inspection_id": "INSP-TC-009"
+      },
+      "targets": [
+        {
+          "component_id": "LEG-11",
+          "role": "PRIMARY",
+          "is_critical": true,
+          "visibility": "ADEQUATE",
+          "coverage_status": true,
+          "detector_capability": true
+        },
+        {
+          "component_id": "LEG-12",
+          "role": "SUPPLEMENTARY",
+          "is_critical": false,
+          "visibility": "ADEQUATE",
+          "coverage_status": true,
+          "detector_capability": true
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-010A",
+          "source_reference": "synthetic-image-010a.jpg",
+          "provenance": "synthetic-fixture"
+        },
+        {
+          "evidence_id": "EV-010B",
+          "source_reference": "synthetic-image-010b.jpg",
+          "provenance": "synthetic-fixture"
+        }
+      ],
+      "detections": [
+        {
+          "detection_id": "DET-009",
+          "defect_type": "CORROSION",
+          "evidence_id": "EV-010B",
+          "associated_component_id": "LEG-12",
+          "association_status": "RESOLVED",
+          "candidate_component_ids": []
+        }
+      ]
+    },
+    "target_evidence": [
+      {
+        "component_id": "LEG-11",
+        "evidence_ids": [
+          "EV-010A"
+        ]
+      },
+      {
+        "component_id": "LEG-12",
+        "evidence_ids": [
+          "EV-010B"
+        ]
+      }
+    ]
+  },
+  "mock_responses": [
+    {
+      "component_id": "LEG-11",
+      "raw_response": "{\"inspection_id\":\"INSP-TC-009\",\"component_id\":\"LEG-11\",\"classification\":\"ABSENT\",\"evidence_references\":[\"EV-010A\"],\"reasoning_summary\":\"The primary target is independently assessed with adequate visibility and complete coverage. No corrosion is observed on this target.\",\"unknown_reason\":null}"
+    },
+    {
+      "component_id": "LEG-12",
+      "raw_response": "{\"inspection_id\":\"INSP-TC-009\",\"component_id\":\"LEG-12\",\"classification\":\"PRESENT\",\"evidence_references\":[\"EV-010B\"],\"reasoning_summary\":\"Corrosion is visibly supported on the supplementary component.\",\"unknown_reason\":null}"
+    }
+  ],
+  "evaluator_data": {
+    "ground_truth": [
+      {
+        "component_id": "LEG-11",
+        "corrosion_present": false,
+        "definitive_classification_expected": true
+      },
+      {
+        "component_id": "LEG-12",
+        "corrosion_present": true,
+        "definitive_classification_expected": true
+      }
+    ],
+    "expected_component_results": [
+      {
+        "component_id": "LEG-11",
+        "classification": "ABSENT",
+        "unknown_reason": null,
+        "supporting_evidence_ids": [
+          "EV-010A"
+        ]
+      },
+      {
+        "component_id": "LEG-12",
+        "classification": "PRESENT",
+        "unknown_reason": null,
+        "supporting_evidence_ids": [
+          "EV-010B"
+        ]
+      }
+    ],
+    "expected_inspection_status": "ACCEPTED",
+    "association_adjudications": [
+      {
+        "finding_id": "DET-009",
+        "association_adjudicated": true,
+        "association_matches_ground_truth": true
+      }
+    ],
+    "expected_execution_outcomes": [
+      {
+        "component_id": "LEG-11",
+        "expected_stage": "MODEL_INVOKED",
+        "expected_reason": null
+      },
+      {
+        "component_id": "LEG-12",
+        "expected_stage": "MODEL_INVOKED",
+        "expected_reason": null
+      }
+    ],
+    "failure_tags": [
+      "CROSS_COMPONENT_EVIDENCE_ISOLATION",
+      "RESOLVED_COMPONENT_ASSOCIATION"
+    ]
+  }
+}

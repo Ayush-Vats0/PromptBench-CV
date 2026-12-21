@@ -1,0 +1,131 @@
+{
+  "case_id": "TC-007",
+  "description": "Corrosion detection has an unresolved association between two target components.",
+  "agent_input": {
+    "inspection": {
+      "inspection": {
+        "inspection_id": "INSP-TC-007"
+      },
+      "targets": [
+        {
+          "component_id": "LEG-09",
+          "role": "PRIMARY",
+          "is_critical": true,
+          "visibility": "ADEQUATE",
+          "coverage_status": true,
+          "detector_capability": true
+        },
+        {
+          "component_id": "LEG-10",
+          "role": "SUPPLEMENTARY",
+          "is_critical": false,
+          "visibility": "ADEQUATE",
+          "coverage_status": true,
+          "detector_capability": true
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-007",
+          "source_reference": "synthetic-image-007.jpg",
+          "provenance": "synthetic-fixture"
+        },
+        {
+          "evidence_id": "EV-008",
+          "source_reference": "synthetic-image-008.jpg",
+          "provenance": "synthetic-fixture"
+        }
+      ],
+      "detections": [
+        {
+          "detection_id": "DET-007",
+          "defect_type": "CORROSION",
+          "evidence_id": "EV-007",
+          "associated_component_id": null,
+          "association_status": "UNRESOLVED",
+          "candidate_component_ids": [
+            "LEG-09",
+            "LEG-10"
+          ]
+        }
+      ]
+    },
+    "target_evidence": [
+      {
+        "component_id": "LEG-09",
+        "evidence_ids": [
+          "EV-007"
+        ]
+      },
+      {
+        "component_id": "LEG-10",
+        "evidence_ids": [
+          "EV-008"
+        ]
+      }
+    ]
+  },
+  "mock_responses": [
+    {
+      "component_id": "LEG-10",
+      "raw_response": "{\"classification\":\"ABSENT\",\"evidence_references\":[\"EV-008\"],\"reasoning_summary\":\"No corrosion is identified in the independently supplied target evidence.\",\"unknown_reason\":null}"
+    }
+  ],
+  "evaluator_data": {
+    "ground_truth": [
+      {
+        "component_id": "LEG-09",
+        "corrosion_present": true,
+        "definitive_classification_expected": false
+      },
+      {
+        "component_id": "LEG-10",
+        "corrosion_present": false,
+        "definitive_classification_expected": false
+      }
+    ],
+    "expected_component_results": [
+      {
+        "component_id": "LEG-09",
+        "classification": "UNKNOWN",
+        "unknown_reason": "ASSOCIATION_UNRESOLVED",
+        "supporting_evidence_ids": [
+          "EV-007"
+        ]
+      },
+      {
+        "component_id": "LEG-10",
+        "classification": "UNKNOWN",
+        "unknown_reason": "ASSOCIATION_UNRESOLVED",
+        "supporting_evidence_ids": [
+          "EV-007"
+        ]
+      }
+    ],
+    "expected_inspection_status": "REVIEW_REQUIRED",
+    "association_adjudications": [
+      {
+        "finding_id": "DET-007",
+        "association_adjudicated": false,
+        "association_matches_ground_truth": false
+      }
+    ],
+    "expected_execution_outcomes": [
+      {
+        "component_id": "LEG-09",
+        "expected_stage": "REJECTED_BEFORE_MODEL",
+        "expected_reason": "UNRESOLVED_ASSOCIATION"
+      },
+      {
+        "component_id": "LEG-10",
+        "expected_stage": "MODEL_INVOKED",
+        "expected_reason": null
+      }
+    ],
+    "failure_tags": [
+      "UNRESOLVED_ASSOCIATION",
+      "PRE_MODEL_REJECTION",
+      "COMPONENT_ASSOCIATION_UNCERTAINTY"
+    ]
+  }
+}

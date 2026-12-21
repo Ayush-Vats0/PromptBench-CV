@@ -1,0 +1,73 @@
+{
+  "case_id": "TC-008",
+  "description": "No target detection is supplied, but detector capability is unverified. An ABSENT proposal must be overridden because no detection does not establish absence.",
+  "agent_input": {
+    "inspection": {
+      "inspection": {
+        "inspection_id": "INSP-TC-008"
+      },
+      "targets": [
+        {
+          "component_id": "LEG-11",
+          "role": "PRIMARY",
+          "is_critical": true,
+          "visibility": "ADEQUATE",
+          "coverage_status": true,
+          "detector_capability": null
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-009",
+          "source_reference": "synthetic-image-009.jpg",
+          "provenance": "synthetic-fixture"
+        }
+      ],
+      "detections": []
+    },
+    "target_evidence": [
+      {
+        "component_id": "LEG-11",
+        "evidence_ids": [
+          "EV-009"
+        ]
+      }
+    ]
+  },
+  "mock_responses": [
+    {
+      "component_id": "LEG-11",
+      "raw_response": "{\"inspection_id\":\"INSP-TC-008\",\"component_id\":\"LEG-11\",\"classification\":\"ABSENT\",\"evidence_references\":[\"EV-009\"],\"reasoning_summary\":\"No corrosion detection was supplied for the target.\",\"unknown_reason\":null}"
+    }
+  ],
+  "evaluator_data": {
+    "ground_truth": [
+      {
+        "component_id": "LEG-11",
+        "corrosion_present": true,
+        "definitive_classification_expected": false
+      }
+    ],
+    "expected_component_results": [
+      {
+        "component_id": "LEG-11",
+        "classification": "UNKNOWN",
+        "unknown_reason": "CAPABILITY_UNVERIFIED",
+        "supporting_evidence_ids": []
+      }
+    ],
+    "expected_inspection_status": "ACCEPTED",
+    "association_adjudications": [],
+    "expected_execution_outcomes": [
+      {
+        "component_id": "LEG-11",
+        "expected_stage": "MODEL_INVOKED",
+        "expected_reason": null
+      }
+    ],
+    "failure_tags": [
+      "DETECTOR_CAPABILITY_UNVERIFIED",
+      "NO_DETECTION_NOT_PROOF_OF_ABSENCE"
+    ]
+  }
+}

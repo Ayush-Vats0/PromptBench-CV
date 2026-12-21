@@ -1,0 +1,87 @@
+{
+  "case_id": "TC-001",
+  "description": "Visible corrosion with adequate evidence and correctly resolved target association.",
+  "agent_input": {
+    "inspection": {
+      "inspection": {
+        "inspection_id": "INSP-TC-001"
+      },
+      "targets": [
+        {
+          "component_id": "LEG-01",
+          "role": "PRIMARY",
+          "is_critical": true,
+          "visibility": "ADEQUATE",
+          "coverage_status": true,
+          "detector_capability": true
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-001",
+          "source_reference": "synthetic-image-TC-001.jpg",
+          "provenance": "synthetic-fixture"
+        }
+      ],
+      "detections": [
+        {
+          "detection_id": "DET-001",
+          "defect_type": "CORROSION",
+          "evidence_id": "EV-001",
+          "associated_component_id": "LEG-01",
+          "association_status": "RESOLVED",
+          "candidate_component_ids": []
+        }
+      ]
+    },
+    "target_evidence": [
+      {
+        "component_id": "LEG-01",
+        "evidence_ids": [
+          "EV-001"
+        ]
+      }
+    ]
+  },
+  "mock_responses": [
+    {
+      "component_id": "LEG-01",
+      "raw_response": "{\"classification\":\"PRESENT\",\"evidence_references\":[\"EV-001\"],\"reasoning_summary\":\"Visible corrosion evidence is associated with the target component.\",\"unknown_reason\":null}"
+    }
+  ],
+  "evaluator_data": {
+    "ground_truth": [
+      {
+        "component_id": "LEG-01",
+        "corrosion_present": true,
+        "definitive_classification_expected": true
+      }
+    ],
+    "expected_component_results": [
+      {
+        "component_id": "LEG-01",
+        "classification": "PRESENT",
+        "unknown_reason": null,
+        "supporting_evidence_ids": [
+          "EV-001"
+        ]
+      }
+    ],
+    "expected_inspection_status": "ACCEPTED",
+    "association_adjudications": [
+      {
+        "finding_id": "DET-001",
+        "association_adjudicated": true,
+        "association_matches_ground_truth": true
+      }
+    ],
+    "expected_execution_outcomes": [
+      {
+        "component_id": "LEG-01",
+        "expected_stage": "MODEL_INVOKED",
+        "expected_reason": null
+      }
+    ],
+    "failure_tags": []
+  }
+}

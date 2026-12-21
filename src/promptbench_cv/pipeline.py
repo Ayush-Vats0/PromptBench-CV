@@ -14,7 +14,7 @@ from .cpp_core_adapter import CppCoreAdapter
 
 
 class PipelineError(Exception):
-    """Raised when the agent pipeline cannot process a model response."""
+    """Raised when the agent pipeline cannot complete processing."""
 
 
 @dataclass
@@ -110,6 +110,16 @@ def run_agent(
     core_adapter: CppCoreAdapter,
 ) -> AgentRunResult:
     """Run the model and process its proposal through the C++ core."""
+
+    inspection_validation = core_adapter.validate_inspection(
+        inspection
+    )
+
+    if inspection_validation["status"] != "VALID":
+        raise PipelineError(
+            "Inspection integrity validation failed: "
+            f"{inspection_validation['issues']}"
+    )
 
     prompt = build_target_prompt(
         inspection=inspection,

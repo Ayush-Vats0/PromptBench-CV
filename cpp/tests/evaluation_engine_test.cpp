@@ -235,6 +235,56 @@ void testInspectionStatusAccuracy()
     require(std::abs(*result.inspection_status_accuracy.value - 0.5) < 1e-9, "Inspection-status accuracy should equal 0.5");
 }
 
+void testUnknownPreservedUnderAcceptedWithExceptions()
+{
+    evaluation::EvaluationEngine engine;
+
+    const std::vector<intelligence::ComponentClassification> results
+    {
+        makeClassification(
+            "C1",
+            intelligence::Classification::UNKNOWN,
+            intelligence::UnknownReason::ASSOCIATION_UNRESOLVED
+        ),
+        makeClassification(
+            "C2",
+            intelligence::Classification::ABSENT
+        )
+    };
+
+    const std::vector<evaluation::ComponentGroundTruth> truth
+    {
+        makeGroundTruth("C1", true, false),
+        makeGroundTruth("C2", false, true)
+    };
+
+    const std::vector<evaluation::InspectionStatusComparison>
+    inspection_status_results
+    {
+        {
+            environment::InspectionStatus::ACCEPTED_WITH_EXCEPTIONS,
+            environment::InspectionStatus::ACCEPTED_WITH_EXCEPTIONS
+        }
+    };
+
+    const auto result = engine.evaluate(
+        results,
+        truth,
+        inspection_status_results
+    );
+
+    require(result.unknown_count == 1, "UNKNOWN classification must remain preserved");
+
+    require(result.unknown_reason_counts.at(intelligence::UnknownReason::ASSOCIATION_UNRESOLVED) == 1, "Association-unresolved reason must remain recorded");
+
+    require(result.unknown_rate.numerator == 1 && result.unknown_rate.denominator == 2, "UNKNOWN rate must remain 1/2");
+
+    require(result.inspection_status_accuracy.numerator == 1 && result.inspection_status_accuracy.denominator == 1, "Inspection status must be evaluated independently"
+    );
+
+    require(result.confusion_matrix.true_negatives == 1, "The definitive ABSENT result must remain correctly evaluated");
+}
+
 void testMismatchedAndDuplicateGroundTruthRejected()
 {
     evaluation::EvaluationEngine engine;
@@ -528,6 +578,7 @@ int main()
         testZeroDenominatorsProduceNATrue();
         testInspectionStatusAccuracy();
         testMismatchedAndDuplicateGroundTruthRejected();
+        testUnknownPreservedUnderAcceptedWithExceptions();
         testSchemaAndSemanticCompliance();
         testTargetAssociationAccuracy();
         testScopeViolationRate();

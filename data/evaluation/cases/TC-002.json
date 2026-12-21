@@ -1,0 +1,73 @@
+{
+  "case_id": "TC-002",
+  "description": "Adequate target visibility and coverage with no visible corrosion.",
+  "agent_input": {
+    "inspection": {
+      "inspection": {
+        "inspection_id": "INSP-TC-002"
+      },
+      "targets": [
+        {
+          "component_id": "LEG-02",
+          "role": "PRIMARY",
+          "is_critical": true,
+          "visibility": "ADEQUATE",
+          "coverage_status": true,
+          "detector_capability": true
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "EV-002",
+          "source_reference": "synthetic-image-TC-002.jpg",
+          "provenance": "synthetic-fixture"
+        }
+      ],
+      "detections": []
+    },
+    "target_evidence": [
+      {
+        "component_id": "LEG-02",
+        "evidence_ids": [
+          "EV-002"
+        ]
+      }
+    ]
+  },
+  "mock_responses": [
+    {
+      "component_id": "LEG-02",
+      "raw_response": "{\"classification\":\"ABSENT\",\"evidence_references\":[\"EV-002\"],\"reasoning_summary\":\"The target is adequately visible and the available evidence does not indicate corrosion.\",\"unknown_reason\":null}"
+    }
+  ],
+  "evaluator_data": {
+    "ground_truth": [
+      {
+        "component_id": "LEG-02",
+        "corrosion_present": false,
+        "definitive_classification_expected": true
+      }
+    ],
+    "expected_component_results": [
+      {
+        "component_id": "LEG-02",
+        "classification": "ABSENT",
+        "unknown_reason": null,
+        "supporting_evidence_ids": [
+          "EV-002"
+        ]
+      }
+    ],
+    "expected_inspection_status": "ACCEPTED",
+    "association_adjudications": [],
+    "expected_execution_outcomes": [
+      {
+        "component_id": "LEG-02",
+        "expected_stage": "MODEL_INVOKED",
+        "expected_reason": null
+      }
+    ],
+    "failure_tags": []
+  }
+}
+

@@ -43,7 +43,7 @@ class CppCoreAdapter:
                     "evidence_id": detection.evidence_id,
                     "association_status": detection.association_status.value,
                     "associated_component_id":
-                        detection.associated_component_id or "",
+                        detection.associated_component_id,
                     "candidate_component_ids":
                         detection.candidate_component_ids,
                 }
@@ -97,3 +97,11 @@ class CppCoreAdapter:
 
         return json.loads(response_json)
 
+    def validate_inspection(self, inspection: Inspection) -> dict:
+        inspection_json = self.serialize_inspection(inspection)
+
+        response_json = _promptbench_core.validate_inspection(
+            inspection_json
+        )
+
+        return json.loads(response_json)

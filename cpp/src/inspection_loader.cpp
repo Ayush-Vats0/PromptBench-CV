@@ -64,24 +64,40 @@ bool requireBool(
     return value.get<bool>();
 }
 
-std::optional<bool> requireOptionalBool(
-    const Json& object,
+std::optional<std::string> requireOptionalString(
+    const Json& json,
     const std::string& field,
     const std::string& context)
 {
-    const Json& value = requireField(object, field, context);
-
-    if (value.is_null())
-    {
+    if (!json.contains(field) || json[field].is_null()) {
         return std::nullopt;
     }
 
-    if (!value.is_boolean())
-    {
-        throw std::invalid_argument(context + ": field '" + field + "' must be a boolean or null");
+    if (!json[field].is_string()) {
+        throw std::runtime_error(
+            context + ": field '" + field + "' must be a string"
+        );
     }
 
-    return value.get<bool>();
+    return json[field].get<std::string>();
+}
+
+std::optional<bool> requireOptionalBool(
+    const Json& json,
+    const std::string& field,
+    const std::string& context)
+{
+    if (!json.contains(field) || json[field].is_null()) {
+        return std::nullopt;
+    }
+
+    if (!json[field].is_boolean()) {
+        throw std::runtime_error(
+            context + ": field '" + field + "' must be a boolean"
+        );
+    }
+
+    return json[field].get<bool>();
 }
 
 // Extracts an array field.
@@ -192,11 +208,6 @@ InspectionState parseInspection(const Json& json)
        inspection.status = parseInspectionStatus(status_it->get<std::string>());
     }
 
-    if (inspection.inspection_id.empty())
-    {
-        throw std::invalid_argument("inspection: inspection_id must not be empty");
-    }
-
     return inspection;
 }
 
@@ -218,10 +229,6 @@ TargetState parseTarget(const Json& json, std::size_t index)
 
     target.detector_capability = requireOptionalBool(json, "detector_capability", context);
 
-    if (target.component_id.empty()) {
-        throw std::invalid_argument(context + ": component_id must not be empty");
-    }
-
     return target;
 }
 
@@ -236,10 +243,6 @@ EvidenceState parseEvidence(const Json& json, std::size_t index)
     evidence.source_reference = requireString(json, "source_reference", context);
 
     evidence.provenance = requireString(json, "provenance", context);
-
-    if (evidence.evidence_id.empty()) {
-        throw std::invalid_argument(context + ": evidence_id must not be empty");
-    }
 
     return evidence;
 }
@@ -258,7 +261,7 @@ DetectionState parseDetection(const Json& json, std::size_t index)
 
     detection.association_status = parseAssociationStatus(requireString(json, "association_status", context));
 
-    detection.associated_component_id = requireString(json, "associated_component_id", context);
+    detection.associated_component_id = requireOptionalString(json, "associated_component_id", context);
 
     const Json& candidates = requireArray(json, "candidate_component_ids", context);
 
@@ -271,52 +274,12 @@ DetectionState parseDetection(const Json& json, std::size_t index)
 
         std::string candidate = candidates[i].get<std::string>();
 
-        if (candidate.empty())
-        {
-            throw std::invalid_argument(context + ": candidate_component_ids[" + std::to_string(i) + "] must not be empty");
-        }
-
         detection.candidate_component_ids.push_back(std::move(candidate));
-    }
-
-    if (detection.detection_id.empty())
-    {
-        throw std::invalid_argument(context + ": detection_id must not be empty");
-    }
-
-    if (detection.evidence_id.empty())
-    {
-        throw std::invalid_argument(context + ": evidence_id must not be empty");
     }
 
     if (detection.defect_type.empty())
     {
         throw std::invalid_argument(context + ": defect_type must not be empty");
-    }
-
-    if (detection.association_status == AssociationStatus::RESOLVED)
-    {
-        if (detection.associated_component_id.empty())
-        {
-            throw std::invalid_argument(context + ": resolved detection requires associated_component_id");
-        }
-
-        if (!detection.candidate_component_ids.empty())
-        {
-            throw std::invalid_argument(context + ": resolved detection must not have candidate components");
-        }
-    }
-    else if (detection.association_status == AssociationStatus::UNRESOLVED)
-    {
-        if (!detection.associated_component_id.empty())
-        {
-            throw std::invalid_argument(context + ": unresolved detection must not have associated_component_id");
-        }
-
-        if (detection.candidate_component_ids.empty())
-        {
-            throw std::invalid_argument(context + ": unresolved detection requires candidate components");
-        }
     }
 
     return detection;

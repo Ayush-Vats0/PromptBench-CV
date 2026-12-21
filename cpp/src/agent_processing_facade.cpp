@@ -2,6 +2,7 @@
 #include "intelligence/semantic_validator.hpp"
 #include "intelligence/decision_policy.hpp"
 #include "loader/inspection_loader.hpp"
+#include "intelligence/inspection_integrity_validator.hpp"
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <string>
@@ -97,8 +98,7 @@ std::string toString(promptbench::intelligence::UnknownReason value)
     throw std::invalid_argument("Invalid UnknownReason enum value.");
 }
 
-std::string toString(
-    promptbench::intelligence::ValidationStatus value)
+std::string toString(promptbench::intelligence::ValidationStatus value)
 {
     using promptbench::intelligence::ValidationStatus;
 
@@ -155,6 +155,54 @@ std::string toString(promptbench::intelligence::ValidationIssueCode value)
 
         case ValidationIssueCode::EVIDENCE_TARGET_MISMATCH:
             return "EVIDENCE_TARGET_MISMATCH";
+
+        case ValidationIssueCode::NO_TARGETS:
+            return "NO_TARGETS";
+
+        case ValidationIssueCode::EMPTY_TARGET_COMPONENT_ID:
+            return "EMPTY_TARGET_COMPONENT_ID";
+
+        case ValidationIssueCode::DUPLICATE_TARGET_COMPONENT_ID:
+            return "DUPLICATE_TARGET_COMPONENT_ID";
+
+        case ValidationIssueCode::EMPTY_EVIDENCE_ID:
+            return "EMPTY_EVIDENCE_ID";
+
+        case ValidationIssueCode::DUPLICATE_EVIDENCE_ID:
+            return "DUPLICATE_EVIDENCE_ID";
+
+        case ValidationIssueCode::EMPTY_DETECTION_ID:
+            return "EMPTY_DETECTION_ID";
+
+        case ValidationIssueCode::DUPLICATE_DETECTION_ID:
+            return "DUPLICATE_DETECTION_ID";
+
+        case ValidationIssueCode::UNKNOWN_DETECTION_EVIDENCE:
+            return "UNKNOWN_DETECTION_EVIDENCE";
+
+        case ValidationIssueCode::INVALID_ASSOCIATION_STATUS:
+            return "INVALID_ASSOCIATION_STATUS";
+
+        case ValidationIssueCode::DUPLICATE_CANDIDATE_COMPONENT_ID:
+            return "DUPLICATE_CANDIDATE_COMPONENT_ID";
+
+        case ValidationIssueCode::UNKNOWN_CANDIDATE_COMPONENT:
+            return "UNKNOWN_CANDIDATE_COMPONENT";
+
+        case ValidationIssueCode::MISSING_RESOLVED_COMPONENT:
+            return "MISSING_RESOLVED_COMPONENT";
+
+        case ValidationIssueCode::UNKNOWN_RESOLVED_COMPONENT:
+            return "UNKNOWN_RESOLVED_COMPONENT";
+
+        case ValidationIssueCode::RESOLVED_DETECTION_HAS_CANDIDATES:
+            return "RESOLVED_DETECTION_HAS_CANDIDATES";
+
+        case ValidationIssueCode::UNRESOLVED_DETECTION_HAS_COMPONENT:
+            return "UNRESOLVED_DETECTION_HAS_COMPONENT";
+
+        case ValidationIssueCode::UNRESOLVED_DETECTION_MISSING_CANDIDATES:
+            return "UNRESOLVED_DETECTION_MISSING_CANDIDATES";
     }
 
     throw std::invalid_argument("Invalid ValidationIssueCode enum value.");
@@ -221,6 +269,7 @@ promptbench::intelligence::AgentProposal parseProposal(const std::string& propos
     promptbench::intelligence::AgentProposal proposal;
 
     proposal.inspection_id = requireString("inspection_id");
+
     proposal.component_id = requireString("component_id");
 
     proposal.classification = parseClassification(requireString("classification"));
@@ -330,8 +379,7 @@ Json serializeInspectionDecision(const promptbench::intelligence::InspectionDeci
     return {
         {"inspection_id", result.inspection_id},
         {"status", toString(result.status)},
-        {"unresolved_association_count",
-            result.unresolved_association_count},
+        {"unresolved_association_count", result.unresolved_association_count},
         {"review_reasons", result.review_reasons}
     };
 }
@@ -351,24 +399,16 @@ std::string AgentProcessingFacade::evaluateComponent(
 
     const promptbench::intelligence::SemanticValidator validator;
 
-    const auto validation = validator.validate(
-        snapshot,
-        proposal
-    );
+    const auto validation = validator.validate(snapshot, proposal);
 
-    Json response = {
-        {"validation", serializeValidationResult(validation)}
-    };
+    Json response = {{"validation", serializeValidationResult(validation)}};
 
     if (validation.status == promptbench::intelligence::ValidationStatus::VALID)
     {
 
         const promptbench::intelligence::DecisionPolicy policy;
 
-        const auto classification = policy.evaluate(
-            snapshot,
-            proposal
-        );
+        const auto classification = policy.evaluate(snapshot, proposal);
 
         response["component_classification"] = serializeComponentClassification(classification);
     }
@@ -384,9 +424,18 @@ std::string AgentProcessingFacade::evaluateInspection(const std::string& inspect
 
     const auto decision = policy.evaluateInspection(snapshot);
 
-    return Json({
-        {"inspection_decision", serializeInspectionDecision(decision)}
-    }).dump();
+    return Json({{"inspection_decision", serializeInspectionDecision(decision)}}).dump();
+}
+
+std::string AgentProcessingFacade::validateInspection(const std::string& inspection_json) const
+{
+    const auto snapshot = loadSnapshot(inspection_json);
+
+    const promptbench::intelligence::InspectionIntegrityValidator validator;
+
+    const auto validation = validator.validate(snapshot);
+
+    return serializeValidationResult(validation).dump();
 }
 
 } // namespace promptbench::integration
