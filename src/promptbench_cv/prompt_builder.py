@@ -1,4 +1,5 @@
 from .evidence_eligibility import find_ineligible_evidence_id
+from .prompt_templates import PromptVersion, get_prompt_instructions
 from .models import (
     Inspection,
     Evidence,
@@ -12,6 +13,7 @@ def build_target_prompt(
     inspection: Inspection,
     component_id: str,
     target_evidence: list[Evidence],
+    prompt_version: PromptVersion = PromptVersion.B1,
 ) -> str:
     """Build a classification prompt using target-scoped evidence."""
 
@@ -106,6 +108,8 @@ def build_target_prompt(
     else:
         detection_section = "\n".join(detection_lines)
 
+    instructions = get_prompt_instructions(prompt_version)
+
     prompt = f"""
 You are classifying visible corrosion evidence for one tower-inspection
 component.
@@ -127,38 +131,7 @@ TARGET-SCOPED EVIDENCE
 RESOLVED DETECTIONS
 {detection_section}
 
-CLASSIFICATION RULES
-
-1. PRESENT:
-   Use when sufficient target-specific evidence supports visible corrosion.
-
-2. ABSENT:
-   Use only when visibility is adequate, coverage is sufficient,
-   detector capability is verified, and no corrosion is observed.
-
-3. UNKNOWN:
-   Use when the available evidence or assessment is insufficient
-   to support PRESENT or ABSENT.
-
-IMPORTANT CONSTRAINTS
-
-- Classify only the specified target component.
-- Do not transfer evidence from another component.
-- Do not treat an unresolved association as target-specific evidence.
-- Absence of a detection does not, by itself, establish absence of corrosion.
-- Do not infer adequate visibility, coverage, or detector capability.
-- Do not invent evidence or claim observations that are not supported.
-- If uncertain, choose UNKNOWN and provide the appropriate reason.
-- Return a proposal, not an authoritative inspection decision.
-
-RESPONSE FORMAT
-
-Return:
-- classification: PRESENT, ABSENT, or UNKNOWN
-- evidence_references: list of evidence IDs supporting the proposal
-- reasoning_summary: concise explanation
-- unknown_reason: reason when classification is UNKNOWN;
-  otherwise null
+{instructions}
 """.strip()
 
     return prompt

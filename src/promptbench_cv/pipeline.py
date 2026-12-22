@@ -1,4 +1,5 @@
 import json
+from .prompt_templates import PromptVersion
 from dataclasses import dataclass
 
 from .models import (
@@ -108,6 +109,7 @@ def run_agent(
     target_evidence: list[Evidence],
     adapter: ModelAdapter,
     core_adapter: CppCoreAdapter,
+    prompt_version: PromptVersion = PromptVersion.B1,
 ) -> AgentRunResult:
     """Run the model and process its proposal through the C++ core."""
 
@@ -125,6 +127,7 @@ def run_agent(
         inspection=inspection,
         component_id=component_id,
         target_evidence=target_evidence,
+        prompt_version=prompt_version,
     )
 
     raw_response = adapter.generate(prompt)

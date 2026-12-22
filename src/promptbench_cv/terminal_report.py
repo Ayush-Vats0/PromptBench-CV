@@ -333,3 +333,113 @@ def display_inspection_report(case) -> None:
     print("Only agent-visible inspection information is displayed.")
     print("=" * 68)
 
+def display_prompt_comparison_report(result) -> None:
+    """Display the paired B1 versus C1 evaluation report."""
+
+    baseline = result.baseline_aggregate
+    candidate = result.candidate_aggregate
+
+    print()
+    print("=" * 72)
+    print("PROMPTBENCH-CV — BASELINE VS CANDIDATE")
+    print("B1 versus C1 | Deterministic mock responses")
+    print("=" * 72)
+
+    print("\nAGGREGATE COMPARISON")
+    print("-" * 72)
+
+    print(
+        f"{'METRIC':32}"
+        f"{'B1':18}"
+        f"{'C1':18}"
+        f"{'CHANGE':12}"
+    )
+
+    print("-" * 72)
+
+    for name, comparison in result.metric_comparisons.items():
+        baseline_metric = comparison["baseline"]
+        candidate_metric = comparison["candidate"]
+
+        baseline_value = baseline_metric["value"]
+        candidate_value = candidate_metric["value"]
+
+        if baseline_value is None:
+            baseline_text = "N/A"
+        else:
+            baseline_text = f"{baseline_value * 100:.2f}%"
+
+        if candidate_value is None:
+            candidate_text = "N/A"
+        else:
+            candidate_text = f"{candidate_value * 100:.2f}%"
+
+        delta = comparison["value_delta"]
+
+        if delta is None:
+            change_text = "N/A"
+        elif delta > 0:
+            change_text = f"+{delta * 100:.2f}%"
+        elif delta < 0:
+            change_text = f"{delta * 100:.2f}%"
+        else:
+            change_text = "0.00%"
+
+        print(
+            f"{name:32}"
+            f"{baseline_text:18}"
+            f"{candidate_text:18}"
+            f"{change_text:12}"
+        )
+
+        print(
+            f"{'':32}"
+            f"B1: {baseline_metric['numerator']}/"
+            f"{baseline_metric['denominator']}"
+            f"{'':4}"
+            f"C1: {candidate_metric['numerator']}/"
+            f"{candidate_metric['denominator']}"
+        )
+
+    print("\nPER-CASE COMPARISON")
+    print("-" * 72)
+
+    unchanged_count = 0
+    changed_count = 0
+
+    for comparison in result.case_comparisons:
+        if comparison["unchanged"]:
+            unchanged_count += 1
+            status = "UNCHANGED"
+        else:
+            changed_count += 1
+            status = "CHANGED"
+
+        print(f"{comparison['case_id']:12}: {status}")
+
+    print("\nCOMPARISON SUMMARY")
+    print("-" * 72)
+    print(f"Cases compared : {len(result.case_comparisons)}")
+    print(f"Unchanged      : {unchanged_count}")
+    print(f"Changed        : {changed_count}")
+
+    aggregate_identical = baseline == candidate
+
+    print(
+        "Aggregate results: "
+        + ("IDENTICAL" if aggregate_identical else "DIFFERENT")
+    )
+
+    print("\nEXPERIMENTAL LIMITATION")
+    print("-" * 72)
+    print(
+        "The deterministic mock adapter returns fixed responses "
+        "independently of prompt text."
+    )
+    print(
+        "Consequently, this experiment tests comparison "
+        "infrastructure and reproducibility, not actual prompt "
+        "quality or model behaviour improvement."
+    )
+
+    print("=" * 72)

@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from enum import Enum
-
+from .prompt_templates import PromptVersion
 from .contracts import ContractError
 from .cpp_core_adapter import CppCoreAdapter
 from .evaluation_models import (
@@ -48,6 +48,23 @@ class CaseExecutionResult:
     target_results: list[TargetExecutionResult]
     execution_mismatches: list[str]
 
+@dataclass
+class PromptComparisonExecutionResult:
+    """Execution results for both prompt versions."""
+
+    baseline_results: list[CaseExecutionResult]
+    candidate_results: list[CaseExecutionResult]
+
+@dataclass
+class PromptComparisonEvaluationResult:
+    """Paired evaluation results for B1 and C1."""
+
+    baseline_aggregate: dict
+    candidate_aggregate: dict
+    baseline_case_results: dict
+    candidate_case_results: dict
+    metric_comparisons: dict
+    case_comparisons: list[dict]
 
 class _MissingMockResponseAdapter:
     """Fails if execution reaches a target without a mock response."""
@@ -128,6 +145,7 @@ def execute_target(
     case: EvaluationCase,
     component_id: str,
     core_adapter: CppCoreAdapter,
+    prompt_version: PromptVersion = PromptVersion.B1,
 ) -> TargetExecutionResult:
     """Execute one target and record its actual execution outcome."""
 
@@ -153,6 +171,7 @@ def execute_target(
             target_evidence=target_evidence,
             adapter=model_adapter,
             core_adapter=core_adapter,
+            prompt_version=prompt_version,
         )
 
         if model_adapter.call_count != 1:
@@ -237,6 +256,7 @@ def execute_target(
 def execute_case(
     case: EvaluationCase,
     core_adapter: CppCoreAdapter,
+    prompt_version: PromptVersion = PromptVersion.B1,
 ) -> CaseExecutionResult:
     """Execute every target in one evaluation case."""
 
@@ -258,6 +278,7 @@ def execute_case(
             case=case,
             component_id=component_id,
             core_adapter=core_adapter,
+            prompt_version=prompt_version,
         )
 
         target_results.append(result)
@@ -501,3 +522,175 @@ def evaluate_case(
         "execution_result": execution_result,
         "evaluation_result": case_result,
     }
+
+def execute_prompt_comparison(
+    cases: list[EvaluationCase],
+    core_adapter: CppCoreAdapter,
+) -> PromptComparisonExecutionResult:
+    """Execute the same evaluation cases with B1 and C1."""
+
+    if not cases:
+        raise ValueError(
+            "At least one evaluation case is required."
+        )
+
+    baseline_results = []
+    candidate_results = []
+
+    for case in cases:
+        baseline_results.append(
+            execute_case(
+                case=case,
+                core_adapter=core_adapter,
+                prompt_version=PromptVersion.B1,
+            )
+        )
+
+        candidate_results.append(
+            execute_case(
+                case=case,
+                core_adapter=core_adapter,
+                prompt_version=PromptVersion.C1,
+            )
+        )
+
+    return PromptComparisonExecutionResult(
+        baseline_results=baseline_results,
+        candidate_results=candidate_results,
+    )
+
+def evaluate_prompt_comparison(
+    cases: list[EvaluationCase],
+    core_adapter: CppCoreAdapter,
+) -> PromptComparisonEvaluationResult:
+    """
+    Execute and evaluate B1 and C1 using the same evaluation cases.
+
+    Both evaluation arms use the authoritative C++ evaluation engine.
+    """
+
+    if not cases:
+        raise ValueError(
+            "At least one evaluation case is required."
+        )
+
+    execution_comparison = execute_prompt_comparison(
+        cases=cases,
+        core_adapter=core_adapter,
+    )
+
+    def evaluate_execution_set(
+        execution_results: list[CaseExecutionResult],
+    ) -> dict:
+        evaluation_payloads = []
+
+        for case, execution_result in zip(cases, execution_results):
+            if case.case_id != execution_result.case_id:
+                raise RuntimeError(
+                    "Execution results do not match evaluation cases."
+                )
+
+            payload = build_case_evaluation_payload(
+                case=case,
+                execution_result=execution_result,
+                core_adapter=core_adapter,
+            )
+
+            evaluation_payloads.append(payload)
+
+        return core_adapter.evaluate_batch(
+            {"cases": evaluation_payloads}
+        )
+
+    baseline_batch = evaluate_execution_set(
+        execution_comparison.baseline_results
+    )
+
+    candidate_batch = evaluate_execution_set(
+        execution_comparison.candidate_results
+    )
+
+    baseline_aggregate = baseline_batch.get("aggregate_result")
+    candidate_aggregate = candidate_batch.get("aggregate_result")
+
+    baseline_case_results = baseline_batch.get("case_results")
+    candidate_case_results = candidate_batch.get("case_results")
+
+    if baseline_aggregate is None or candidate_aggregate is None:
+        raise RuntimeError(
+            "C++ evaluator did not return both aggregate results."
+        )
+
+    if baseline_case_results is None or candidate_case_results is None:
+        raise RuntimeError(
+            "C++ evaluator did not return both sets of case results."
+        )
+
+    metric_names = (
+        "precision",
+        "recall",
+        "f1",
+        "false_positive_rate",
+        "unknown_rate",
+        "schema_compliance",
+        "semantic_compliance",
+        "target_association_accuracy",
+        "scope_violation_rate",
+        "unresolved_association_rate",
+        "inspection_status_accuracy",
+    )
+
+    metric_comparisons = {}
+
+    for metric_name in metric_names:
+        baseline_metric = baseline_aggregate[metric_name]
+        candidate_metric = candidate_aggregate[metric_name]
+
+        baseline_value = baseline_metric["value"]
+        candidate_value = candidate_metric["value"]
+
+        if (
+            baseline_value is None
+            or candidate_value is None
+        ):
+            value_delta = None
+        else:
+            value_delta = candidate_value - baseline_value
+
+        metric_comparisons[metric_name] = {
+            "baseline": baseline_metric,
+            "candidate": candidate_metric,
+            "value_delta": value_delta,
+            "unchanged": baseline_metric == candidate_metric,
+        }
+
+    case_comparisons = []
+
+    for case in cases:
+        case_id = case.case_id
+
+        baseline_result = baseline_case_results.get(case_id)
+        candidate_result = candidate_case_results.get(case_id)
+
+        if baseline_result is None or candidate_result is None:
+            raise RuntimeError(
+                f"Missing paired evaluation result for {case_id}."
+            )
+
+        case_comparisons.append(
+            {
+                "case_id": case_id,
+                "baseline": baseline_result,
+                "candidate": candidate_result,
+                "unchanged": baseline_result == candidate_result,
+            }
+        )
+
+    return PromptComparisonEvaluationResult(
+        baseline_aggregate=baseline_aggregate,
+        candidate_aggregate=candidate_aggregate,
+        baseline_case_results=baseline_case_results,
+        candidate_case_results=candidate_case_results,
+        metric_comparisons=metric_comparisons,
+        case_comparisons=case_comparisons,
+    )

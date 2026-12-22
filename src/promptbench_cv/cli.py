@@ -2,16 +2,20 @@ from pathlib import Path
 
 from .cpp_core_adapter import CppCoreAdapter
 from .evaluation_case_loader import load_evaluation_case
+from .experiment_report import write_experiment_report
 from .evaluation_runner import (
     ObservedExecutionStage,
     build_case_evaluation_payload,
     evaluate_case,
     execute_case,
+    evaluate_prompt_comparison,
 )
+
 from .terminal_report import (
     display_case_report,
     display_evaluation_report,
     display_inspection_report,
+    display_prompt_comparison_report,
 )
 
 
@@ -144,6 +148,53 @@ def run_evaluation_suite() -> None:
     )
 
 
+def run_prompt_comparison() -> None:
+    """Execute, compare, and persist the B1 versus C1 experiment."""
+
+    case_files = get_case_files()
+
+    if not case_files:
+        print("\nNo evaluation cases found.")
+        return
+
+    print("\nLoading evaluation cases...")
+
+    cases = [
+        load_evaluation_case(path)
+        for path in case_files
+    ]
+
+    print(f"Loaded {len(cases)} evaluation cases.")
+
+    core_adapter = CppCoreAdapter()
+
+    print("\nExecuting baseline and candidate prompts...")
+    print("Baseline: B1")
+    print("Candidate: C1")
+
+    result = evaluate_prompt_comparison(
+        cases=cases,
+        core_adapter=core_adapter,
+    )
+
+    display_prompt_comparison_report(result)
+
+    output_directory = (
+        PROJECT_ROOT / "reports" / "experiments"
+    )
+
+    json_path, markdown_path = write_experiment_report(
+        result=result,
+        case_files=case_files,
+        output_directory=output_directory,
+    )
+
+    print("\nEXPERIMENT ARTIFACTS")
+    print("-" * 72)
+    print(f"JSON     : {json_path}")
+    print(f"Markdown : {markdown_path}")
+
+
 def run_case_explorer() -> None:
     """Execute and display one selected evaluation case."""
 
@@ -187,6 +238,7 @@ def main() -> None:
         print("1. Run evaluation suite")
         print("2. Explore individual evaluation case")
         print("3. Inspect inspection details")
+        print("4. Compare baseline B1 vs candidate C1")
         print("0. Exit")
         print("=" * 48)
 
@@ -219,12 +271,21 @@ def main() -> None:
 
             input("\nPress Enter to return to the menu...")
 
+        elif choice == "4":
+            try:
+                run_prompt_comparison()
+            except Exception as exc:
+                print("\nERROR: Prompt comparison could not be completed.")
+                print(f"{type(exc).__name__}: {exc}")
+
+            input("\nPress Enter to return to the menu...")
+
         elif choice == "0":
             print("\nExiting PromptBench-CV.")
             break
 
         else:
-            print("\nInvalid option. Please select 1, 2, 3 or 0.")
+            print("\nInvalid option. Please select 1, 2, 3, 4 or 0.")
 
 
 if __name__ == "__main__":

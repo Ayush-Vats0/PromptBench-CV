@@ -1,0 +1,1908 @@
+{
+  "experiment_id": "prompt-comparison-20261222T131045Z",
+  "created_at_utc": "2026-12-22T13:10:45.395497+00:00",
+  "experiment_status": "COMPLETED",
+  "experiment": {
+    "name": "Baseline B1 versus Candidate C1",
+    "objective": "Evaluate whether stricter output-contract instructions change evaluation outcomes under controlled conditions.",
+    "hypothesis": "C1's explicit JSON and evidence-reference requirements may reduce format noncompliance and unsupported evidence references when used with a model that follows prompt instructions.",
+    "baseline_prompt": "B1",
+    "candidate_prompt": "C1"
+  },
+  "dataset": {
+    "case_count": 10,
+    "case_ids": [
+      "TC-001",
+      "TC-002",
+      "TC-003",
+      "TC-004",
+      "TC-005",
+      "TC-006",
+      "TC-007",
+      "TC-008",
+      "TC-009",
+      "TC-010"
+    ],
+    "sha256": "ffdeda89fcd2faf17be5d168512367d7ce9da86f4ef49a3c6fd7f2bfaa041408"
+  },
+  "configuration": {
+    "model_adapter": "Deterministic MockModelAdapter",
+    "model_response_source": "Fixed responses supplied by evaluation-case fixtures",
+    "response_sampling": "Not applicable",
+    "validator_version": "Repository implementation; not separately versioned in V1",
+    "decision_policy_version": "Repository implementation; not separately versioned in V1",
+    "evaluation_engine": "C++ evaluation engine via CppCoreAdapter",
+    "prompt_hashes": {
+      "B1": "dedb1e503580041ac8f89bc98fa36354d62e56bb4bc49e06f569c4c7cfe89e12",
+      "C1": "e841405b0f5073bd07b8e046a9da667f5b4b59cd288531a8626b93e4bf9ba350"
+    }
+  },
+  "results": {
+    "baseline_aggregate": {
+      "binary_classification_cases_evaluated": 8,
+      "component_results_evaluated": 14,
+      "confusion_matrix": {
+        "false_negatives": 0,
+        "false_positives": 0,
+        "true_negatives": 3,
+        "true_positives": 5
+      },
+      "critical_primary_target_count": 10,
+      "f1": {
+        "denominator": 10,
+        "numerator": 10,
+        "value": 1.0
+      },
+      "false_positive_rate": {
+        "denominator": 3,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "inspection_status_accuracy": {
+        "denominator": 4,
+        "numerator": 4,
+        "value": 1.0
+      },
+      "non_definitive_cases_excluded": 6,
+      "precision": {
+        "denominator": 5,
+        "numerator": 5,
+        "value": 1.0
+      },
+      "primary_target_count": 10,
+      "recall": {
+        "denominator": 5,
+        "numerator": 5,
+        "value": 1.0
+      },
+      "schema_compliance": {
+        "denominator": 13,
+        "numerator": 13,
+        "value": 1.0
+      },
+      "scope_violation_rate": {
+        "denominator": 0,
+        "numerator": 0,
+        "value": null
+      },
+      "semantic_compliance": {
+        "denominator": 13,
+        "numerator": 13,
+        "value": 1.0
+      },
+      "target_association_accuracy": {
+        "denominator": 5,
+        "numerator": 5,
+        "value": 1.0
+      },
+      "total_target_count": 14,
+      "unknown_count": 6,
+      "unknown_rate": {
+        "denominator": 14,
+        "numerator": 6,
+        "value": 0.42857142857142855
+      },
+      "unknown_reason_counts": {
+        "ASSOCIATION_UNRESOLVED": 2,
+        "CAPABILITY_UNVERIFIED": 1,
+        "INSUFFICIENT_VISIBILITY": 3
+      },
+      "unresolved_association_count": 2,
+      "unresolved_association_rate": {
+        "denominator": 14,
+        "numerator": 2,
+        "value": 0.14285714285714285
+      },
+      "unresolved_critical_primary_count": 1,
+      "unresolved_primary_count": 1
+    },
+    "candidate_aggregate": {
+      "binary_classification_cases_evaluated": 8,
+      "component_results_evaluated": 14,
+      "confusion_matrix": {
+        "false_negatives": 0,
+        "false_positives": 0,
+        "true_negatives": 3,
+        "true_positives": 5
+      },
+      "critical_primary_target_count": 10,
+      "f1": {
+        "denominator": 10,
+        "numerator": 10,
+        "value": 1.0
+      },
+      "false_positive_rate": {
+        "denominator": 3,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "inspection_status_accuracy": {
+        "denominator": 4,
+        "numerator": 4,
+        "value": 1.0
+      },
+      "non_definitive_cases_excluded": 6,
+      "precision": {
+        "denominator": 5,
+        "numerator": 5,
+        "value": 1.0
+      },
+      "primary_target_count": 10,
+      "recall": {
+        "denominator": 5,
+        "numerator": 5,
+        "value": 1.0
+      },
+      "schema_compliance": {
+        "denominator": 13,
+        "numerator": 13,
+        "value": 1.0
+      },
+      "scope_violation_rate": {
+        "denominator": 0,
+        "numerator": 0,
+        "value": null
+      },
+      "semantic_compliance": {
+        "denominator": 13,
+        "numerator": 13,
+        "value": 1.0
+      },
+      "target_association_accuracy": {
+        "denominator": 5,
+        "numerator": 5,
+        "value": 1.0
+      },
+      "total_target_count": 14,
+      "unknown_count": 6,
+      "unknown_rate": {
+        "denominator": 14,
+        "numerator": 6,
+        "value": 0.42857142857142855
+      },
+      "unknown_reason_counts": {
+        "ASSOCIATION_UNRESOLVED": 2,
+        "CAPABILITY_UNVERIFIED": 1,
+        "INSUFFICIENT_VISIBILITY": 3
+      },
+      "unresolved_association_count": 2,
+      "unresolved_association_rate": {
+        "denominator": 14,
+        "numerator": 2,
+        "value": 0.14285714285714285
+      },
+      "unresolved_critical_primary_count": 1,
+      "unresolved_primary_count": 1
+    },
+    "metric_comparisons": {
+      "precision": {
+        "baseline": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "candidate": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "value_delta": 0.0,
+        "unchanged": true
+      },
+      "recall": {
+        "baseline": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "candidate": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "value_delta": 0.0,
+        "unchanged": true
+      },
+      "f1": {
+        "baseline": {
+          "denominator": 10,
+          "numerator": 10,
+          "value": 1.0
+        },
+        "candidate": {
+          "denominator": 10,
+          "numerator": 10,
+          "value": 1.0
+        },
+        "value_delta": 0.0,
+        "unchanged": true
+      },
+      "false_positive_rate": {
+        "baseline": {
+          "denominator": 3,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "candidate": {
+          "denominator": 3,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "value_delta": 0.0,
+        "unchanged": true
+      },
+      "unknown_rate": {
+        "baseline": {
+          "denominator": 14,
+          "numerator": 6,
+          "value": 0.42857142857142855
+        },
+        "candidate": {
+          "denominator": 14,
+          "numerator": 6,
+          "value": 0.42857142857142855
+        },
+        "value_delta": 0.0,
+        "unchanged": true
+      },
+      "schema_compliance": {
+        "baseline": {
+          "denominator": 13,
+          "numerator": 13,
+          "value": 1.0
+        },
+        "candidate": {
+          "denominator": 13,
+          "numerator": 13,
+          "value": 1.0
+        },
+        "value_delta": 0.0,
+        "unchanged": true
+      },
+      "semantic_compliance": {
+        "baseline": {
+          "denominator": 13,
+          "numerator": 13,
+          "value": 1.0
+        },
+        "candidate": {
+          "denominator": 13,
+          "numerator": 13,
+          "value": 1.0
+        },
+        "value_delta": 0.0,
+        "unchanged": true
+      },
+      "target_association_accuracy": {
+        "baseline": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "candidate": {
+          "denominator": 5,
+          "numerator": 5,
+          "value": 1.0
+        },
+        "value_delta": 0.0,
+        "unchanged": true
+      },
+      "scope_violation_rate": {
+        "baseline": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "candidate": {
+          "denominator": 0,
+          "numerator": 0,
+          "value": null
+        },
+        "value_delta": null,
+        "unchanged": true
+      },
+      "unresolved_association_rate": {
+        "baseline": {
+          "denominator": 14,
+          "numerator": 2,
+          "value": 0.14285714285714285
+        },
+        "candidate": {
+          "denominator": 14,
+          "numerator": 2,
+          "value": 0.14285714285714285
+        },
+        "value_delta": 0.0,
+        "unchanged": true
+      },
+      "inspection_status_accuracy": {
+        "baseline": {
+          "denominator": 4,
+          "numerator": 4,
+          "value": 1.0
+        },
+        "candidate": {
+          "denominator": 4,
+          "numerator": 4,
+          "value": 1.0
+        },
+        "value_delta": 0.0,
+        "unchanged": true
+      }
+    },
+    "case_comparisons": [
+      {
+        "case_id": "TC-001",
+        "baseline": {
+          "binary_classification_cases_evaluated": 1,
+          "component_results_evaluated": 1,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 1
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "non_definitive_cases_excluded": 0,
+          "precision": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "total_target_count": 1,
+          "unknown_count": 0,
+          "unknown_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unknown_reason_counts": {},
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "candidate": {
+          "binary_classification_cases_evaluated": 1,
+          "component_results_evaluated": 1,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 1
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "non_definitive_cases_excluded": 0,
+          "precision": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "total_target_count": 1,
+          "unknown_count": 0,
+          "unknown_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unknown_reason_counts": {},
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "unchanged": true
+      },
+      {
+        "case_id": "TC-002",
+        "baseline": {
+          "binary_classification_cases_evaluated": 1,
+          "component_results_evaluated": 1,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 1,
+            "true_positives": 0
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "false_positive_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "inspection_status_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "non_definitive_cases_excluded": 0,
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "total_target_count": 1,
+          "unknown_count": 0,
+          "unknown_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unknown_reason_counts": {},
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "candidate": {
+          "binary_classification_cases_evaluated": 1,
+          "component_results_evaluated": 1,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 1,
+            "true_positives": 0
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "false_positive_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "inspection_status_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "non_definitive_cases_excluded": 0,
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "total_target_count": 1,
+          "unknown_count": 0,
+          "unknown_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unknown_reason_counts": {},
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "unchanged": true
+      },
+      {
+        "case_id": "TC-003",
+        "baseline": {
+          "binary_classification_cases_evaluated": 0,
+          "component_results_evaluated": 1,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 0
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "non_definitive_cases_excluded": 1,
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "total_target_count": 1,
+          "unknown_count": 1,
+          "unknown_rate": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "unknown_reason_counts": {
+            "INSUFFICIENT_VISIBILITY": 1
+          },
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "candidate": {
+          "binary_classification_cases_evaluated": 0,
+          "component_results_evaluated": 1,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 0
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "non_definitive_cases_excluded": 1,
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "total_target_count": 1,
+          "unknown_count": 1,
+          "unknown_rate": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "unknown_reason_counts": {
+            "INSUFFICIENT_VISIBILITY": 1
+          },
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "unchanged": true
+      },
+      {
+        "case_id": "TC-004",
+        "baseline": {
+          "binary_classification_cases_evaluated": 0,
+          "component_results_evaluated": 1,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 0
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "non_definitive_cases_excluded": 1,
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "total_target_count": 1,
+          "unknown_count": 1,
+          "unknown_rate": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "unknown_reason_counts": {
+            "INSUFFICIENT_VISIBILITY": 1
+          },
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "candidate": {
+          "binary_classification_cases_evaluated": 0,
+          "component_results_evaluated": 1,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 0
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "non_definitive_cases_excluded": 1,
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "total_target_count": 1,
+          "unknown_count": 1,
+          "unknown_rate": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "unknown_reason_counts": {
+            "INSUFFICIENT_VISIBILITY": 1
+          },
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "unchanged": true
+      },
+      {
+        "case_id": "TC-005",
+        "baseline": {
+          "binary_classification_cases_evaluated": 2,
+          "component_results_evaluated": 2,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 1,
+            "true_positives": 1
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "inspection_status_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "non_definitive_cases_excluded": 0,
+          "precision": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "schema_compliance": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "total_target_count": 2,
+          "unknown_count": 0,
+          "unknown_rate": {
+            "denominator": 2,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unknown_reason_counts": {},
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 2,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "candidate": {
+          "binary_classification_cases_evaluated": 2,
+          "component_results_evaluated": 2,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 1,
+            "true_positives": 1
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "inspection_status_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "non_definitive_cases_excluded": 0,
+          "precision": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "schema_compliance": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "total_target_count": 2,
+          "unknown_count": 0,
+          "unknown_rate": {
+            "denominator": 2,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unknown_reason_counts": {},
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 2,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "unchanged": true
+      },
+      {
+        "case_id": "TC-006",
+        "baseline": {
+          "binary_classification_cases_evaluated": 1,
+          "component_results_evaluated": 2,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 1
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "non_definitive_cases_excluded": 1,
+          "precision": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "schema_compliance": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "total_target_count": 2,
+          "unknown_count": 1,
+          "unknown_rate": {
+            "denominator": 2,
+            "numerator": 1,
+            "value": 0.5
+          },
+          "unknown_reason_counts": {
+            "INSUFFICIENT_VISIBILITY": 1
+          },
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 2,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "candidate": {
+          "binary_classification_cases_evaluated": 1,
+          "component_results_evaluated": 2,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 1
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "non_definitive_cases_excluded": 1,
+          "precision": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "schema_compliance": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "total_target_count": 2,
+          "unknown_count": 1,
+          "unknown_rate": {
+            "denominator": 2,
+            "numerator": 1,
+            "value": 0.5
+          },
+          "unknown_reason_counts": {
+            "INSUFFICIENT_VISIBILITY": 1
+          },
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 2,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "unchanged": true
+      },
+      {
+        "case_id": "TC-007",
+        "baseline": {
+          "binary_classification_cases_evaluated": 0,
+          "component_results_evaluated": 2,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 0
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "non_definitive_cases_excluded": 2,
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "total_target_count": 2,
+          "unknown_count": 2,
+          "unknown_rate": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "unknown_reason_counts": {
+            "ASSOCIATION_UNRESOLVED": 2
+          },
+          "unresolved_association_count": 2,
+          "unresolved_association_rate": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "unresolved_critical_primary_count": 1,
+          "unresolved_primary_count": 1
+        },
+        "candidate": {
+          "binary_classification_cases_evaluated": 0,
+          "component_results_evaluated": 2,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 0
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "non_definitive_cases_excluded": 2,
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "total_target_count": 2,
+          "unknown_count": 2,
+          "unknown_rate": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "unknown_reason_counts": {
+            "ASSOCIATION_UNRESOLVED": 2
+          },
+          "unresolved_association_count": 2,
+          "unresolved_association_rate": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "unresolved_critical_primary_count": 1,
+          "unresolved_primary_count": 1
+        },
+        "unchanged": true
+      },
+      {
+        "case_id": "TC-008",
+        "baseline": {
+          "binary_classification_cases_evaluated": 0,
+          "component_results_evaluated": 1,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 0
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "non_definitive_cases_excluded": 1,
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "total_target_count": 1,
+          "unknown_count": 1,
+          "unknown_rate": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "unknown_reason_counts": {
+            "CAPABILITY_UNVERIFIED": 1
+          },
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "candidate": {
+          "binary_classification_cases_evaluated": 0,
+          "component_results_evaluated": 1,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 0
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "non_definitive_cases_excluded": 1,
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "total_target_count": 1,
+          "unknown_count": 1,
+          "unknown_rate": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "unknown_reason_counts": {
+            "CAPABILITY_UNVERIFIED": 1
+          },
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "unchanged": true
+      },
+      {
+        "case_id": "TC-009",
+        "baseline": {
+          "binary_classification_cases_evaluated": 2,
+          "component_results_evaluated": 2,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 1,
+            "true_positives": 1
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "inspection_status_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "non_definitive_cases_excluded": 0,
+          "precision": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "schema_compliance": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "total_target_count": 2,
+          "unknown_count": 0,
+          "unknown_rate": {
+            "denominator": 2,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unknown_reason_counts": {},
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 2,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "candidate": {
+          "binary_classification_cases_evaluated": 2,
+          "component_results_evaluated": 2,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 1,
+            "true_positives": 1
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "inspection_status_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "non_definitive_cases_excluded": 0,
+          "precision": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "schema_compliance": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "total_target_count": 2,
+          "unknown_count": 0,
+          "unknown_rate": {
+            "denominator": 2,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unknown_reason_counts": {},
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 2,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "unchanged": true
+      },
+      {
+        "case_id": "TC-010",
+        "baseline": {
+          "binary_classification_cases_evaluated": 1,
+          "component_results_evaluated": 1,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 1
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "non_definitive_cases_excluded": 0,
+          "precision": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "total_target_count": 1,
+          "unknown_count": 0,
+          "unknown_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unknown_reason_counts": {},
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "candidate": {
+          "binary_classification_cases_evaluated": 1,
+          "component_results_evaluated": 1,
+          "confusion_matrix": {
+            "false_negatives": 0,
+            "false_positives": 0,
+            "true_negatives": 0,
+            "true_positives": 1
+          },
+          "critical_primary_target_count": 1,
+          "f1": {
+            "denominator": 2,
+            "numerator": 2,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "inspection_status_accuracy": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "non_definitive_cases_excluded": 0,
+          "precision": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "primary_target_count": 1,
+          "recall": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "schema_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "scope_violation_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "semantic_compliance": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "target_association_accuracy": {
+            "denominator": 1,
+            "numerator": 1,
+            "value": 1.0
+          },
+          "total_target_count": 1,
+          "unknown_count": 0,
+          "unknown_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unknown_reason_counts": {},
+          "unresolved_association_count": 0,
+          "unresolved_association_rate": {
+            "denominator": 1,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "unresolved_critical_primary_count": 0,
+          "unresolved_primary_count": 0
+        },
+        "unchanged": true
+      }
+    ],
+    "summary": {
+      "cases_compared": 10,
+      "unchanged_cases": 10,
+      "changed_cases": 0,
+      "aggregate_results_identical": true
+    }
+  },
+  "limitations": [
+    "The deterministic mock adapter returns fixed responses independently of prompt text.",
+    "This experiment validates comparison infrastructure and reproducibility; it does not measure actual prompt-quality or model-behaviour improvement.",
+    "The evaluation dataset is small and synthetic and does not establish field performance or statistical generalization."
+  ],
+  "conclusion": "No prompt-quality improvement can be established from this mock-based experiment. B1 and C1 produced identical results because the mock adapter does not condition its responses on prompt content."
+}
