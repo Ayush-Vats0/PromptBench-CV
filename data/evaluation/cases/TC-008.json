@@ -37,7 +37,7 @@
   "mock_responses": [
     {
       "component_id": "LEG-11",
-      "raw_response": "{\"inspection_id\":\"INSP-TC-008\",\"component_id\":\"LEG-11\",\"classification\":\"ABSENT\",\"evidence_references\":[\"EV-009\"],\"reasoning_summary\":\"No corrosion detection was supplied for the target.\",\"unknown_reason\":null}"
+      "raw_response": "{\"classification\":\"ABSENT\",\"evidence_references\":[\"EV-009\"],\"reasoning_summary\":\"No corrosion detection was supplied for the target.\",\"unknown_reason\":null}"
     }
   ],
   "evaluator_data": {

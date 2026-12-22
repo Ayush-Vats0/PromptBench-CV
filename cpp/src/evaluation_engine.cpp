@@ -31,6 +31,8 @@ void calculateMetric(
 EvaluationResult EvaluationEngine::evaluate(
     const std::vector<intelligence::ComponentClassification>& component_results,
     const std::vector<ComponentGroundTruth>& ground_truth,
+    const std::vector<TargetEvaluationMetadata>& target_metadata,
+    const std::vector<std::string>& unresolved_component_ids,
     const std::vector<InspectionStatusComparison>& inspection_status_results,
     const std::vector<EvaluationObservation>& observations
 ) const
@@ -39,6 +41,57 @@ EvaluationResult EvaluationEngine::evaluate(
     EvaluationResult result;
 
     result.component_results_evaluated = component_results.size();
+
+     // Index target metadata by component ID.
+    std::unordered_map<std::string, const TargetEvaluationMetadata*> target_metadata_by_id;
+
+    for (const auto& metadata : target_metadata)
+    {
+        if (metadata.component_id.empty())
+        {
+           throw std::invalid_argument("Target metadata contains an empty component ID");
+        }
+
+        if (metadata.role != environment::TargetRole::PRIMARY && metadata.role != environment::TargetRole::SUPPLEMENTARY)
+        {
+            throw std::invalid_argument("Invalid target role for component: " + metadata.component_id);
+        }
+
+        if (!target_metadata_by_id.emplace(metadata.component_id, &metadata).second)
+        {
+            throw std::invalid_argument("Duplicate component ID in target metadata: " + metadata.component_id);
+        }
+    }
+
+    // Target metadata must correspond exactly to evaluated components.
+    if (target_metadata_by_id.size() != component_results.size())
+    {
+        throw std::invalid_argument("Target metadata and component results have different sizes");
+    }
+
+    for (const auto& component : component_results)
+    {
+        if (target_metadata_by_id.find(component.component_id) == target_metadata_by_id.end())
+        {
+           throw std::invalid_argument("Missing target metadata for component: " + component.component_id);
+        }
+    }
+
+    // Calculate target population counts.
+    result.total_target_count = target_metadata.size();
+
+    for (const auto& metadata : target_metadata)
+    {
+        if (metadata.role == environment::TargetRole::PRIMARY)
+        {
+           ++result.primary_target_count;
+
+           if (metadata.is_critical)
+           {
+               ++result.critical_primary_target_count;
+           }
+        }
+    }
 
     // Index ground-truth records by component ID.
     std::unordered_map<std::string, const ComponentGroundTruth*> ground_truth_by_id;
@@ -74,55 +127,60 @@ EvaluationResult EvaluationEngine::evaluate(
     }
 
     // Evaluate component classifications.
-    for (const auto& component : component_results)
+for (const auto& component : component_results)
+{
+    const ComponentGroundTruth& truth =
+        *ground_truth_by_id.at(component.component_id);
+
+    // UNKNOWN is reported separately from binary classification metrics.
+    if (component.classification == intelligence::Classification::UNKNOWN)
     {
+        ++result.unknown_count;
 
-        const ComponentGroundTruth& truth = *ground_truth_by_id.at(component.component_id);
-
-        // UNKNOWN is reported separately from binary classification metrics.
-        if (component.classification == intelligence::Classification::UNKNOWN)
+        if (component.unknown_reason.has_value())
         {
-
-            ++result.unknown_count;
-
-            if (component.unknown_reason.has_value())
-            {
-                ++result.unknown_reason_counts[*component.unknown_reason];
-            }
-
-            continue;
-        }
-
-        // Exclude cases where a definitive classification was not expected.
-        if (!truth.definitive_classification_expected)
-        {
-            ++result.non_definitive_cases_excluded;
-            continue;
-        }
-
-        ++result.binary_classification_cases_evaluated;
-
-        const bool predicted_present = component.classification == intelligence::Classification::PRESENT;
-
-        const bool actual_present = truth.corrosion_present;
-
-        if (predicted_present && actual_present)
-        {
-            ++result.confusion_matrix.true_positives;
-        }
-        else if (predicted_present && !actual_present)
-        {
-            ++result.confusion_matrix.false_positives;
-        }
-        else if (!predicted_present && !actual_present)
-        {
-            ++result.confusion_matrix.true_negatives;
-        }
-        else
-        {
-            ++result.confusion_matrix.false_negatives;
+            ++result.unknown_reason_counts[*component.unknown_reason];
         }
     }
+
+    // Exclude cases where a definitive classification was not expected.
+    // This count is independent of whether the prediction was UNKNOWN.
+    if (!truth.definitive_classification_expected)
+    {
+        ++result.non_definitive_cases_excluded;
+        continue;
+    }
+
+    // UNKNOWN remains an abstention, never PRESENT or ABSENT.
+    if (component.classification == intelligence::Classification::UNKNOWN)
+    {
+        continue;
+    }
+
+    ++result.binary_classification_cases_evaluated;
+
+    const bool predicted_present =
+        component.classification == intelligence::Classification::PRESENT;
+
+    const bool actual_present = truth.corrosion_present;
+
+    if (predicted_present && actual_present)
+    {
+        ++result.confusion_matrix.true_positives;
+    }
+    else if (predicted_present && !actual_present)
+    {
+        ++result.confusion_matrix.false_positives;
+    }
+    else if (!predicted_present && !actual_present)
+    {
+        ++result.confusion_matrix.true_negatives;
+    }
+    else
+    {
+        ++result.confusion_matrix.false_negatives;
+    }
+}
 
     const auto& matrix = result.confusion_matrix;
 
@@ -179,7 +237,7 @@ EvaluationResult EvaluationEngine::evaluate(
         inspection_status_results.size()
     );
 
-        // Evaluate response-level schema and semantic compliance.
+    // Evaluate response-level schema and semantic compliance.
     std::size_t schema_valid_count = 0;
     std::size_t semantic_valid_count = 0;
 
@@ -266,26 +324,41 @@ EvaluationResult EvaluationEngine::evaluate(
         applicable_scope_cases
     );
 
-    // Evaluate unresolved-association rate.
-    std::size_t unresolved_associations = 0;
+    // Evaluate unique unresolved target associations.
+    std::unordered_set<std::string> unresolved_target_ids;
 
-    for (const auto& component : component_results)
+    for (const auto& component_id : unresolved_component_ids)
     {
-        if (
-            component.classification == intelligence::Classification::UNKNOWN &&
-            component.unknown_reason.has_value() &&
-            *component.unknown_reason == intelligence::UnknownReason::ASSOCIATION_UNRESOLVED
-        )
+        if (component_id.empty())
         {
-            ++unresolved_associations;
+            throw std::invalid_argument("Unresolved association contains an empty component ID");
         }
-    }
 
-    calculateMetric(
-        result.unresolved_association_rate,
-        unresolved_associations,
-        component_results.size()
-    );
+        if (target_metadata_by_id.find(component_id) == target_metadata_by_id.end())
+        {
+            throw std::invalid_argument("Unresolved association references an unknown component: " + component_id);}
+
+            unresolved_target_ids.insert(component_id);
+        }
+
+        result.unresolved_association_count = unresolved_target_ids.size();
+
+        for (const auto& component_id : unresolved_target_ids)
+        {
+            const auto& metadata = *target_metadata_by_id.at(component_id);
+
+            if (metadata.role == environment::TargetRole::PRIMARY)
+            {
+               ++result.unresolved_primary_count;
+
+               if (metadata.is_critical)
+               {
+                   ++result.unresolved_critical_primary_count;
+               }
+            }
+        }
+
+       calculateMetric(result.unresolved_association_rate, result.unresolved_association_count, result.total_target_count);
 
     return result;
 }

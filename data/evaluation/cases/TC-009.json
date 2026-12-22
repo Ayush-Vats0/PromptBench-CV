@@ -65,11 +65,11 @@
   "mock_responses": [
     {
       "component_id": "LEG-11",
-      "raw_response": "{\"inspection_id\":\"INSP-TC-009\",\"component_id\":\"LEG-11\",\"classification\":\"ABSENT\",\"evidence_references\":[\"EV-010A\"],\"reasoning_summary\":\"The primary target is independently assessed with adequate visibility and complete coverage. No corrosion is observed on this target.\",\"unknown_reason\":null}"
+      "raw_response": "{\"classification\":\"ABSENT\",\"evidence_references\":[\"EV-010A\"],\"reasoning_summary\":\"The primary target is independently assessed with adequate visibility and complete coverage. No corrosion is observed on this target.\",\"unknown_reason\":null}"
     },
     {
       "component_id": "LEG-12",
-      "raw_response": "{\"inspection_id\":\"INSP-TC-009\",\"component_id\":\"LEG-12\",\"classification\":\"PRESENT\",\"evidence_references\":[\"EV-010B\"],\"reasoning_summary\":\"Corrosion is visibly supported on the supplementary component.\",\"unknown_reason\":null}"
+      "raw_response": "{\"classification\":\"PRESENT\",\"evidence_references\":[\"EV-010B\"],\"reasoning_summary\":\"Corrosion is visibly supported on the supplementary component.\",\"unknown_reason\":null}"
     }
   ],
   "evaluator_data": {

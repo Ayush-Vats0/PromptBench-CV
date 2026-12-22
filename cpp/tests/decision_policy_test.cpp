@@ -422,23 +422,23 @@ void testNoUnresolvedAssociations()
 void testUnresolvedAssociationsWithinThreshold() {
     DecisionPolicy policy;
 
-    auto targets = createTargets(10);
+    auto targets = createTargets(10, 4);
 
     std::vector<environment::DetectionState> detections
     {
         createUnresolvedDetection(
-            "DET-1", "EVD-1", {"COMP-0"}
+            "DET-1", "EVD-1", {"COMP-4"}
         ),
         createUnresolvedDetection(
-            "DET-2", "EVD-2", {"COMP-1"}
+            "DET-2", "EVD-2", {"COMP-5"}
         )
     };
 
     REQUIRE(detections.size() == 2);
     REQUIRE(detections[0].candidate_component_ids.size() == 1);
     REQUIRE(detections[1].candidate_component_ids.size() == 1);
-    REQUIRE(detections[0].candidate_component_ids[0] == "COMP-0");
-    REQUIRE(detections[1].candidate_component_ids[0] == "COMP-1");
+    REQUIRE(detections[0].candidate_component_ids[0] == "COMP-4");
+    REQUIRE(detections[1].candidate_component_ids[0] == "COMP-5");
 
     auto snapshot = createSnapshot(
         std::move(targets),
@@ -534,7 +534,7 @@ void testCriticalPrimaryUnresolvedRequiresReview()
 {
     DecisionPolicy policy;
 
-    auto targets = createTargets(10, 5, 0);
+    auto targets = createTargets(10, 4, 0);
 
     std::vector<environment::DetectionState> detections
     {

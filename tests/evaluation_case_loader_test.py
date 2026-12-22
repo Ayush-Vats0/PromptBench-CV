@@ -1,6 +1,5 @@
 import copy
 import json
-
 import pytest
 
 from promptbench_cv.evaluation_case_loader import (
@@ -874,6 +873,22 @@ def test_present_expected_result_rejects_unassigned_evidence():
     with pytest.raises(
         EvaluationCaseError,
         match="not permitted for that target"
+    ):
+        parse_evaluation_case(data)
+
+
+def test_model_invoked_target_rejects_unresolved_only_evidence():
+    data = make_valid_case()
+
+    detection = data["agent_input"]["inspection"]["detections"][0]
+
+    detection["associated_component_id"] = None
+    detection["association_status"] = "UNRESOLVED"
+    detection["candidate_component_ids"] = ["LEG-01"]
+
+    with pytest.raises(
+        EvaluationCaseError,
+        match="no resolved association",
     ):
         parse_evaluation_case(data)
 

@@ -1,3 +1,4 @@
+from .evidence_eligibility import find_ineligible_evidence_id
 from .models import (
     Inspection,
     Evidence,
@@ -57,26 +58,22 @@ def build_target_prompt(
                 f"{evidence.evidence_id}"
             )
 
-        linked_detections = [
-            detection
-            for detection in inspection.detections
-            if detection.evidence_id == evidence.evidence_id
-        ]
-
-        if linked_detections:
-            supports_target = any(
-                detection.association_status == AssociationStatus.RESOLVED
-                and detection.associated_component_id == component_id
-                for detection in linked_detections
-            )
-
-            if not supports_target:
-                raise ContractError(
-                    f"Evidence {evidence.evidence_id} has no resolved "
-                    f"association with target {component_id}."
-                )
-
     evidence_lines = []
+
+    ineligible_evidence_id = find_ineligible_evidence_id(
+        inspection=inspection,
+        component_id=component_id,
+        evidence_ids=[
+            evidence.evidence_id
+            for evidence in target_evidence
+        ],
+    )
+
+    if ineligible_evidence_id is not None:
+        raise ContractError(
+            f"Evidence {ineligible_evidence_id} has no resolved "
+            f"association with target {component_id}."
+        )
 
     for evidence in target_evidence:
         evidence_lines.append(

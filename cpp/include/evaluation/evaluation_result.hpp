@@ -36,6 +36,15 @@ struct EvaluationResult
     // Number of component results included in this evaluation.
     std::size_t component_results_evaluated{0};
 
+    // Target population and unresolved-association breakdown.
+    std::size_t total_target_count{0};
+    std::size_t primary_target_count{0};
+    std::size_t critical_primary_target_count{0};
+
+    std::size_t unresolved_association_count{0};
+    std::size_t unresolved_primary_count{0};
+    std::size_t unresolved_critical_primary_count{0};
+
     // Cases eligible for definitive binary classification metrics.
     std::size_t binary_classification_cases_evaluated{0};
 

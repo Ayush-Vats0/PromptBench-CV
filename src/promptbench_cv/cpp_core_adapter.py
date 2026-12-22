@@ -105,3 +105,15 @@ class CppCoreAdapter:
         )
 
         return json.loads(response_json)
+
+    def evaluate_batch(self, evaluation_batch: dict) -> dict:
+        if not isinstance(evaluation_batch, dict):
+            raise TypeError("Expected an evaluation batch dictionary.")
+
+        evaluation_json = json.dumps(evaluation_batch)
+
+        response_json = _promptbench_core.evaluate_batch(
+            evaluation_json
+        )
+
+        return json.loads(response_json)

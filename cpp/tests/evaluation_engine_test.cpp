@@ -48,6 +48,24 @@ evaluation::ComponentGroundTruth makeGroundTruth(
     };
 }
 
+std::vector<evaluation::TargetEvaluationMetadata> makeDefaultTargetMetadata(const std::vector<intelligence::ComponentClassification>& results)
+{
+    std::vector<evaluation::TargetEvaluationMetadata> metadata;
+
+    for (const auto& component : results)
+    {
+        metadata.push_back(
+            {
+                component.component_id,
+                environment::TargetRole::PRIMARY,
+                false
+            }
+        );
+    }
+
+    return metadata;
+}
+
 evaluation::EvaluationObservation makeObservation(
     bool schema_valid,
     bool semantic_valid
@@ -81,7 +99,7 @@ void testBinaryClassificationMetrics()
         makeGroundTruth("C4", true)
     };
 
-    const auto result = engine.evaluate(results, truth);
+    const auto result = engine.evaluate(results, truth, makeDefaultTargetMetadata(results), {}, {}, {});
 
     require(result.component_results_evaluated == 4, "Expected four component results evaluated");
 
@@ -128,7 +146,7 @@ void testUnknownClassificationReportedSeparately()
         makeGroundTruth("C2", true)
     };
 
-    const auto result = engine.evaluate(results, truth);
+    const auto result = engine.evaluate(results, truth, makeDefaultTargetMetadata(results), {}, {}, {});
 
     require(result.unknown_count == 1, "Expected one UNKNOWN classification");
 
@@ -148,30 +166,60 @@ void testNonDefinitiveGroundTruthExcludedFromBinaryMetrics()
     const std::vector<intelligence::ComponentClassification>
     results{
         makeClassification("C1", intelligence::Classification::PRESENT),
-        makeClassification("C2", intelligence::Classification::ABSENT)
+        makeClassification("C2", intelligence::Classification::ABSENT),
+        makeClassification(
+            "C3",
+            intelligence::Classification::UNKNOWN,
+            intelligence::UnknownReason::INSUFFICIENT_VISIBILITY
+        )
     };
 
     const std::vector<evaluation::ComponentGroundTruth>
     truth{
         makeGroundTruth("C1", true, true),
-        makeGroundTruth("C2", true, false)
+        makeGroundTruth("C2", true, false),
+        makeGroundTruth("C3", false, false)
     };
 
-    const auto result = engine.evaluate(results, truth);
+    const auto result = engine.evaluate(
+        results,
+        truth,
+        makeDefaultTargetMetadata(results),
+        {},
+        {},
+        {}
+    );
 
-     require(result.component_results_evaluated == 2, "Expected two component results evaluated");
+    require(
+        result.component_results_evaluated == 3,
+        "Expected three component results evaluated"
+    );
 
-     require(result.binary_classification_cases_evaluated == 1, "Expected one binary-eligible case evaluated");
+    require(
+        result.binary_classification_cases_evaluated == 1,
+        "Expected one binary-eligible case evaluated"
+    );
 
-     require(result.non_definitive_cases_excluded == 1, "Expected one non-definitive case excluded");
+    require(
+        result.non_definitive_cases_excluded == 2,
+        "Expected two non-definitive cases excluded, including UNKNOWN"
+    );
 
-     require(result.confusion_matrix.true_positives == 1, "Expected one true positive");
+    require(
+        result.unknown_count == 1,
+        "Expected one UNKNOWN classification"
+    );
+
+    require(
+        result.confusion_matrix.true_positives == 1,
+        "Expected one true positive"
+    );
 
     require(
         result.confusion_matrix.false_negatives == 0 &&
         result.confusion_matrix.false_positives == 0 &&
         result.confusion_matrix.true_negatives == 0,
-        "Non-definitive case must not enter the binary confusion matrix"
+        "Non-definitive cases must not enter the binary confusion matrix"
     );
 }
 
@@ -189,7 +237,7 @@ void testZeroDenominatorsProduceNATrue()
         makeGroundTruth("C1", false)
     };
 
-    const auto result = engine.evaluate(results, truth);
+    const auto result = engine.evaluate(results, truth, makeDefaultTargetMetadata(results), {}, {}, {});
 
     require(!result.precision.value.has_value(), "Precision should be N/A when no positive predictions exist");
 
@@ -230,7 +278,7 @@ void testInspectionStatusAccuracy()
         }
     };
 
-    const auto result = engine.evaluate(results, truth, comparisons);
+    const auto result = engine.evaluate(results, truth, makeDefaultTargetMetadata(results), {}, comparisons, {});
 
     require(std::abs(*result.inspection_status_accuracy.value - 0.5) < 1e-9, "Inspection-status accuracy should equal 0.5");
 }
@@ -270,7 +318,10 @@ void testUnknownPreservedUnderAcceptedWithExceptions()
     const auto result = engine.evaluate(
         results,
         truth,
-        inspection_status_results
+        makeDefaultTargetMetadata(results),
+        {"C1"},
+        inspection_status_results,
+        {}
     );
 
     require(result.unknown_count == 1, "UNKNOWN classification must remain preserved");
@@ -290,19 +341,18 @@ void testMismatchedAndDuplicateGroundTruthRejected()
     evaluation::EvaluationEngine engine;
 
     const std::vector<intelligence::ComponentClassification>
-    results{
-        makeClassification("C1", intelligence::Classification::PRESENT)
-    };
+    results{makeClassification("C1", intelligence::Classification::PRESENT)};
 
     bool missing_ground_truth_rejected = false;
 
-    try {
+    try
+     {
         const std::vector<evaluation::ComponentGroundTruth>
         truth{
             makeGroundTruth("C2", true)
         };
 
-        engine.evaluate(results, truth);
+        engine.evaluate(results, truth, makeDefaultTargetMetadata(results), {}, {}, {});
     }
     catch (const std::invalid_argument&)
     {
@@ -313,14 +363,15 @@ void testMismatchedAndDuplicateGroundTruthRejected()
 
     bool duplicate_ground_truth_rejected = false;
 
-    try {
+    try
+     {
         const std::vector<evaluation::ComponentGroundTruth>
         truth{
             makeGroundTruth("C1", true),
             makeGroundTruth("C1", false)
         };
 
-        engine.evaluate(results, truth);
+        engine.evaluate(results, truth, makeDefaultTargetMetadata(results), {}, {}, {});
     }
     catch (const std::invalid_argument&)
     {
@@ -348,6 +399,8 @@ void testSchemaAndSemanticCompliance()
     const auto result = engine.evaluate(
         results,
         truth,
+        makeDefaultTargetMetadata(results),
+        {},
         {},
         observations
     );
@@ -389,6 +442,8 @@ void testTargetAssociationAccuracy()
     const auto result = engine.evaluate(
         results,
         truth,
+        makeDefaultTargetMetadata(results),
+        {},
         {},
         observations
     );
@@ -429,6 +484,8 @@ void testScopeViolationRate()
     const auto result = engine.evaluate(
         results,
         truth,
+        makeDefaultTargetMetadata(results),
+        {},
         {},
         observations
     );
@@ -475,13 +532,182 @@ void testUnresolvedAssociationRate()
         makeGroundTruth("C4", false)
     };
 
-    const auto result = engine.evaluate(results, truth);
+    const auto result = engine.evaluate(results, truth, makeDefaultTargetMetadata(results), {"C1", "C3"}, {}, {});
 
     require(result.unresolved_association_rate.numerator == 2, "Expected two unresolved component associations");
 
     require(result.unresolved_association_rate.denominator == 4, "Expected four targets in scope");
 
     require(std::abs(*result.unresolved_association_rate.value - 0.5) < 1e-9,"Unresolved-association rate should equal 0.5");
+}
+
+
+void testTargetRoleAndUnresolvedAssociationBreakdown()
+{
+    evaluation::EvaluationEngine engine;
+
+    const std::vector<intelligence::ComponentClassification> results
+    {
+        makeClassification(
+            "C1",
+            intelligence::Classification::UNKNOWN,
+            intelligence::UnknownReason::ASSOCIATION_UNRESOLVED
+        ),
+        makeClassification(
+            "C2",
+            intelligence::Classification::UNKNOWN,
+            intelligence::UnknownReason::ASSOCIATION_UNRESOLVED
+        ),
+        makeClassification(
+            "C3",
+            intelligence::Classification::PRESENT
+        ),
+        makeClassification(
+            "C4",
+            intelligence::Classification::UNKNOWN,
+            intelligence::UnknownReason::ASSOCIATION_UNRESOLVED
+        )
+    };
+
+    const std::vector<evaluation::ComponentGroundTruth> truth
+    {
+        makeGroundTruth("C1", true, false),
+        makeGroundTruth("C2", true, false),
+        makeGroundTruth("C3", true, true),
+        makeGroundTruth("C4", false, false)
+    };
+
+    const std::vector<evaluation::TargetEvaluationMetadata> metadata
+    {
+        {"C1", environment::TargetRole::PRIMARY, true},
+        {"C2", environment::TargetRole::PRIMARY, false},
+        {"C3", environment::TargetRole::PRIMARY, true},
+        {"C4", environment::TargetRole::SUPPLEMENTARY, false}
+    };
+
+     const std::vector<std::string> unresolved_component_ids
+     {
+         "C1", "C2", "C4"
+     };
+
+    const auto result = engine.evaluate(
+        results,
+        truth,
+        metadata,
+        unresolved_component_ids,
+        {},
+        {}
+    );
+
+    require(result.total_target_count == 4, "Expected four total targets");
+
+    require(result.primary_target_count == 3, "Expected three primary targets");
+
+    require(result.critical_primary_target_count == 2, "Expected two critical primary targets");
+
+    require(result.unresolved_association_count == 3, "Expected three unresolved associations");
+
+    require(result.unresolved_primary_count == 2, "Expected two unresolved primary associations");
+
+    require(result.unresolved_critical_primary_count == 1, "Expected one unresolved critical-primary association");
+
+    require(result.unresolved_association_rate.numerator == 3 && result.unresolved_association_rate.denominator == 4, "Expected unresolved-association rate of 3/4");
+
+    require(std::abs(*result.unresolved_association_rate.value - 0.75) < 1e-9, "Unresolved-association rate should equal 0.75");
+}
+
+
+void testInvalidTargetMetadataRejected()
+{
+    evaluation::EvaluationEngine engine;
+
+    const std::vector<intelligence::ComponentClassification> results
+    {
+        makeClassification("C1", intelligence::Classification::PRESENT)
+    };
+
+    const std::vector<evaluation::ComponentGroundTruth> truth
+    {
+        makeGroundTruth("C1", true)
+    };
+
+    // Case 1: Empty component ID.
+    bool empty_id_rejected = false;
+
+    try
+    {
+        const std::vector<evaluation::TargetEvaluationMetadata> metadata
+        {
+            {"", environment::TargetRole::PRIMARY, false}
+        };
+
+        engine.evaluate(results, truth, metadata, {}, {}, {});
+    }
+    catch (const std::invalid_argument&)
+    {
+        empty_id_rejected = true;
+    }
+
+    require(empty_id_rejected, "Empty metadata component ID must be rejected");
+
+    // Case 2: Invalid target role.
+    bool invalid_role_rejected = false;
+
+    try
+    {
+        const std::vector<evaluation::TargetEvaluationMetadata> metadata
+        {
+            {
+                "C1",
+                static_cast<environment::TargetRole>(99),
+                false
+            }
+        };
+
+        engine.evaluate(results, truth, metadata, {}, {}, {});
+    }
+    catch (const std::invalid_argument&)
+    {
+        invalid_role_rejected = true;
+    }
+
+    require(invalid_role_rejected, "Invalid target role must be rejected");
+
+    // Case 3: Duplicate metadata component ID.
+    bool duplicate_id_rejected = false;
+
+    try
+    {
+        const std::vector<evaluation::TargetEvaluationMetadata> metadata
+        {
+            {"C1", environment::TargetRole::PRIMARY, false},
+            {"C1", environment::TargetRole::SUPPLEMENTARY, false}
+        };
+
+        engine.evaluate(results, truth, metadata, {}, {}, {});
+    }
+    catch (const std::invalid_argument&)
+    {
+        duplicate_id_rejected = true;
+    }
+
+    require(duplicate_id_rejected, "Duplicate metadata component ID must be rejected");
+
+    // Case 4: Missing metadata.
+    bool missing_metadata_rejected = false;
+
+    try
+    {
+        const std::vector<evaluation::TargetEvaluationMetadata> metadata;
+
+        engine.evaluate(results, truth, metadata, {}, {}, {});
+    }
+    catch (const std::invalid_argument&)
+    {
+        missing_metadata_rejected = true;
+    }
+
+    require(missing_metadata_rejected, "Missing target metadata must be rejected");
 }
 
 void testAdditionalMetricsHandleZeroDenominators()
@@ -495,6 +721,8 @@ void testAdditionalMetricsHandleZeroDenominators()
     const auto result = engine.evaluate(
         results,
         truth,
+        makeDefaultTargetMetadata(results),
+        {},
         {},
         observations
     );
@@ -508,6 +736,23 @@ void testAdditionalMetricsHandleZeroDenominators()
     require(!result.scope_violation_rate.value.has_value(), "Scope-violation rate should be N/A");
 
     require(!result.unresolved_association_rate.value.has_value(), "Unresolved-association rate should be N/A");
+
+    require(
+    result.total_target_count == 0 &&
+    result.primary_target_count == 0 &&
+    result.critical_primary_target_count == 0,
+    "Target population counts should be zero");
+
+    require(
+    result.unresolved_association_count == 0 &&
+    result.unresolved_primary_count == 0 &&
+    result.unresolved_critical_primary_count == 0,
+    "Unresolved-association counts should be zero");
+
+    require(
+    result.unresolved_association_rate.numerator == 0 &&
+    result.unresolved_association_rate.denominator == 0,
+    "Unresolved-association rate should have a zero numerator and denominator");
 }
 
 void testUnadjudicatedAssociationCannotBeMarkedCorrect()
@@ -530,6 +775,8 @@ void testUnadjudicatedAssociationCannotBeMarkedCorrect()
         engine.evaluate(
             results,
             truth,
+            makeDefaultTargetMetadata(results),
+            {},
             {},
             {observation}
         );
@@ -556,6 +803,8 @@ void testNonApplicableScopeChecksExcluded()
     const auto result = engine.evaluate(
         results,
         truth,
+        makeDefaultTargetMetadata(results),
+        {},
         {},
         {observation}
     );
@@ -565,6 +814,53 @@ void testNonApplicableScopeChecksExcluded()
     require(result.scope_violation_rate.denominator == 0, "Non-applicable scope check must not enter denominator");
 
     require(!result.scope_violation_rate.value.has_value(), "Scope-violation rate should be N/A");
+}
+
+void testUnresolvedNonCorrosionAssociationIsReported()
+{
+    evaluation::EvaluationEngine engine;
+
+    const std::vector<intelligence::ComponentClassification> results
+    {
+        makeClassification("C1", intelligence::Classification::ABSENT)
+    };
+
+    const std::vector<evaluation::ComponentGroundTruth> truth
+    {
+        makeGroundTruth("C1", false)
+    };
+
+    const std::vector<evaluation::TargetEvaluationMetadata> metadata
+    {
+        {"C1", environment::TargetRole::SUPPLEMENTARY, false}
+    };
+
+    // The unresolved association comes from a non-corrosion
+    // detection, so the component classification remains ABSENT.
+    const std::vector<std::string> unresolved_component_ids
+    {
+        "C1",
+        "C1"
+    };
+
+    const auto result = engine.evaluate(
+        results,
+        truth,
+        metadata,
+        unresolved_component_ids,
+        {},
+        {}
+    );
+
+    require(result.unresolved_association_count == 1, "Duplicate unresolved detections must count once");
+
+    require(result.unresolved_primary_count == 0, "Supplementary unresolved target must not count as primary");
+
+    require(result.unresolved_critical_primary_count == 0, "Supplementary unresolved target must not count as critical primary");
+
+    require(result.unresolved_association_rate.numerator == 1 && result.unresolved_association_rate.denominator == 1, "Expected unresolved-association rate of 1/1");
+
+    require(result.confusion_matrix.true_negatives == 1, "Non-corrosion unresolved association must not alter component classification");
 }
 
 } // namespace
@@ -582,10 +878,13 @@ int main()
         testSchemaAndSemanticCompliance();
         testTargetAssociationAccuracy();
         testScopeViolationRate();
+        testTargetRoleAndUnresolvedAssociationBreakdown();
+        testInvalidTargetMetadataRejected();
         testUnresolvedAssociationRate();
         testAdditionalMetricsHandleZeroDenominators();
         testUnadjudicatedAssociationCannotBeMarkedCorrect();
         testNonApplicableScopeChecksExcluded();
+        testUnresolvedNonCorrosionAssociationIsReported();
     }
     catch (const std::exception& error)
     {

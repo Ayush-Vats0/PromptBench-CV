@@ -1,3 +1,4 @@
+from .evidence_eligibility import find_ineligible_evidence_id
 import json
 from pathlib import Path
 
@@ -643,10 +644,19 @@ def _validate_case_references(case):
         )
 
     expected_model_targets = {
-         item.component_id
-         for item in case.evaluator_data.expected_execution_outcomes
-         if item.expected_stage == ExpectedExecutionStage.MODEL_INVOKED
+        item.component_id
+        for item in case.evaluator_data.expected_execution_outcomes
+        if item.expected_stage == ExpectedExecutionStage.MODEL_INVOKED
     }
+
+    actual_response_targets = set(response_ids)
+
+    if actual_response_targets != expected_model_targets:
+        raise EvaluationCaseError(
+            "mock_responses must contain exactly one response "
+            "for every target expected to reach the model, "
+            "and no response for targets rejected before model invocation."
+        )
 
     actual_response_targets = set(response_ids)
 
@@ -792,22 +802,38 @@ def _validate_case_references(case):
 
     for item in case.evaluator_data.expected_execution_outcomes:
         if (
-           item.expected_stage == ExpectedExecutionStage.MODEL_INVOKED
-           and item.expected_reason is not None
+            item.expected_stage == ExpectedExecutionStage.MODEL_INVOKED
+            and item.expected_reason is not None
         ):
-           raise EvaluationCaseError(
-            f"Model-invoked target {item.component_id} "
-            "must not have an execution rejection reason."
-        )
+            raise EvaluationCaseError(
+                f"Model-invoked target {item.component_id} "
+                "must not have an execution rejection reason."
+            )
 
         if (
-           item.expected_stage == ExpectedExecutionStage.REJECTED_BEFORE_MODEL
-           and not item.expected_reason
+            item.expected_stage == ExpectedExecutionStage.REJECTED_BEFORE_MODEL
+            and not item.expected_reason
         ):
-           raise EvaluationCaseError(
-            f"Rejected target {item.component_id} "
-            "must have an execution rejection reason."
-        )
+            raise EvaluationCaseError(
+                f"Rejected target {item.component_id} "
+                "must have an execution rejection reason."
+            )
+
+        if item.expected_stage == ExpectedExecutionStage.MODEL_INVOKED:
+            ineligible_evidence_id = find_ineligible_evidence_id(
+                inspection=inspection,
+                component_id=item.component_id,
+                evidence_ids=sorted(
+                    target_evidence_by_component[item.component_id]
+                ),
+            )
+
+            if ineligible_evidence_id is not None:
+                raise EvaluationCaseError(
+                    f"Model-invoked target {item.component_id} "
+                    f"contains evidence {ineligible_evidence_id} "
+                    "that has no resolved association with the target."
+                )
 
 
 def load_evaluation_case(path):

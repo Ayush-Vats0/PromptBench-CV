@@ -28,6 +28,7 @@ add_library(promptbench_environment
     cpp/src/evaluation_engine.cpp
     cpp/src/agent_processing_facade.cpp
     cpp/src/inspection_integrity_validator.cpp
+    cpp/src/evaluation_facade.cpp
 )
 
 set_target_properties(
