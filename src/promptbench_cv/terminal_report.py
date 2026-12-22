@@ -443,3 +443,81 @@ def display_prompt_comparison_report(result) -> None:
     )
 
     print("=" * 72)
+
+
+def display_custom_inspection_result(result) -> None:
+    """Display a custom agent proposal and its C++ processing result."""
+
+    proposal = result.proposal
+    core_result = result.core_result
+
+    print()
+    print("=" * 64)
+    print("PROMPTBENCH-CV — CUSTOM INSPECTION RESULT")
+    print("=" * 64)
+
+    print("\nAGENT PROPOSAL")
+    print("-" * 64)
+    print(f"Inspection ID      : {proposal.inspection_id}")
+    print(f"Component ID       : {proposal.component_id}")
+    print(f"Classification     : {proposal.classification.value}")
+    print(
+        "Evidence references: "
+        + (
+            ", ".join(proposal.evidence_references)
+            if proposal.evidence_references
+            else "None"
+        )
+    )
+    print(f"Reasoning          : {proposal.reasoning_summary}")
+    print(
+        "UNKNOWN reason     : "
+        + (
+            proposal.unknown_reason.value
+            if proposal.unknown_reason is not None
+            else "N/A"
+        )
+    )
+
+    validation = core_result.get("validation", {})
+
+    print("\nC++ PROCESSING RESULT")
+    print("-" * 64)
+    print(f"Validation status: {validation.get('status', 'UNKNOWN')}")
+
+    issues = validation.get("issues", [])
+
+    if issues:
+        print("\nValidation issues:")
+        for issue in issues:
+            print(
+                f"- {issue.get('code', 'UNKNOWN')}: "
+                f"{issue.get('message', '')}"
+            )
+
+    classification = core_result.get("component_classification")
+
+    if classification is not None:
+        print("\nC++ COMPONENT CLASSIFICATION")
+        print("-" * 64)
+        print(
+            f"Classification: {classification['classification']}"
+        )
+        print(
+            "UNKNOWN reason: "
+            f"{classification.get('unknown_reason') or 'N/A'}"
+        )
+
+        evidence_ids = classification.get(
+            "supporting_evidence_ids", []
+        )
+
+        print(
+            "Supporting evidence: "
+            + (", ".join(evidence_ids) if evidence_ids else "None")
+        )
+
+    print("\n" + "=" * 64)
+    print("Custom inspection processing completed.")
+    print("=" * 64)
+

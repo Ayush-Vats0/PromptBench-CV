@@ -16,8 +16,14 @@ from .terminal_report import (
     display_evaluation_report,
     display_inspection_report,
     display_prompt_comparison_report,
+    display_custom_inspection_result,
 )
 
+from .custom_inspection import (
+    parse_custom_inspection_json,
+    run_custom_inspection,
+)
+from .model_adapter import MockModelAdapter
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 EVALUATION_CASES_DIR = PROJECT_ROOT / "data" / "evaluation" / "cases"
@@ -25,6 +31,36 @@ EVALUATION_CASES_DIR = PROJECT_ROOT / "data" / "evaluation" / "cases"
 
 def get_case_files() -> list[Path]:
     return sorted(EVALUATION_CASES_DIR.glob("TC-*.json"))
+
+def read_multiline_input(label: str) -> str:
+    """Read pasted multiline text until the END marker."""
+
+    print(f"\n{label}")
+    print("Paste or type the content below.")
+    print("Enter END on a separate line when finished.")
+    print("-" * 64)
+
+    lines = []
+
+    while True:
+        try:
+            line = input()
+        except EOFError as exc:
+            raise ValueError(
+                "Input ended before the END marker."
+            ) from exc
+
+        if line.strip() == "END":
+            break
+
+        lines.append(line)
+
+    content = "\n".join(lines)
+
+    if not content.strip():
+        raise ValueError("Input cannot be empty.")
+
+    return content
 
 
 def select_evaluation_case():
@@ -194,6 +230,52 @@ def run_prompt_comparison() -> None:
     print(f"JSON     : {json_path}")
     print(f"Markdown : {markdown_path}")
 
+def run_custom_inspection_mode() -> None:
+    """Accept custom inspection JSON and process one selected target."""
+
+    raw_inspection = read_multiline_input(
+        "CUSTOM INSPECTION JSON"
+    )
+
+    custom_input = parse_custom_inspection_json(raw_inspection)
+
+    inspection = custom_input.inspection
+
+    print("\nINSPECTION LOADED SUCCESSFULLY")
+    print("-" * 48)
+    print(f"Inspection ID: {inspection.inspection_id}")
+
+    print("\nAVAILABLE TARGET COMPONENTS")
+
+    for target in inspection.targets:
+        print(f"- {target.component_id}")
+
+    component_id = input(
+        "\nEnter target component ID: "
+    ).strip()
+
+    if component_id not in custom_input.target_evidence:
+        raise ValueError(
+            f"Unknown target component: {component_id}"
+        )
+
+    raw_response = read_multiline_input(
+        "MOCK MODEL PROPOSAL JSON"
+    )
+
+    adapter = MockModelAdapter(raw_response)
+    core_adapter = CppCoreAdapter()
+
+    print("\nRunning custom inspection through agent pipeline...")
+
+    result = run_custom_inspection(
+        custom_input=custom_input,
+        component_id=component_id,
+        adapter=adapter,
+        core_adapter=core_adapter,
+    )
+
+    display_custom_inspection_result(result)
 
 def run_case_explorer() -> None:
     """Execute and display one selected evaluation case."""
@@ -239,6 +321,7 @@ def main() -> None:
         print("2. Explore individual evaluation case")
         print("3. Inspect inspection details")
         print("4. Compare baseline B1 vs candidate C1")
+        print("5. Run custom inspection")
         print("0. Exit")
         print("=" * 48)
 
@@ -280,12 +363,21 @@ def main() -> None:
 
             input("\nPress Enter to return to the menu...")
 
+        elif choice == "5":
+            try:
+                run_custom_inspection_mode()
+            except Exception as exc:
+                print("\nERROR: Custom inspection could not be completed.")
+                print(f"{type(exc).__name__}: {exc}")
+
+            input("\nPress Enter to return to the menu...")
+
         elif choice == "0":
             print("\nExiting PromptBench-CV.")
             break
 
         else:
-            print("\nInvalid option. Please select 1, 2, 3, 4 or 0.")
+            print("\nInvalid option. Please select 1, 2, 3, 4, 5 or 0.")
 
 
 if __name__ == "__main__":

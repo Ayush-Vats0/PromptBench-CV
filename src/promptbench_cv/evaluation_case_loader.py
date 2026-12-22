@@ -276,6 +276,11 @@ def _parse_inspection(data):
 
     return inspection
 
+def parse_inspection_data(data):
+    """Parse an inspection JSON object into an Inspection record."""
+
+    return _parse_inspection(data)
+
 
 def _require_unique(values, field):
     if len(values) != len(set(values)):
