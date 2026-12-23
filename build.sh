@@ -40,7 +40,7 @@ fi
 echo
 echo "[3/6] Installing Python dependencies..."
 
-"${PYTHON}" -m pip install --upgrade pybind11
+"${PYTHON}" -m pip install -r "${PROJECT_ROOT}/requirements.txt"
 
 PYBIND11_CMAKE_DIR="$("${PYTHON}" -m pybind11 --cmakedir)"
 
@@ -60,33 +60,42 @@ echo "[5/6] Running C++ tests..."
 
 ctest --test-dir "${BUILD_DIR}" --output-on-failure
 
+
 # 6. Run Python tests
 echo
 echo "[6/6] Running Python tests..."
 
-mapfile -d '' PYTHON_TESTS < <(
-    find "${PROJECT_ROOT}/tests" \
-        -maxdepth 1 \
-        -type f \
-        -name '*_test.py' \
-        -print0 | sort -z
-)
-
-if [[ ${#PYTHON_TESTS[@]} -eq 0 ]]; then
-    echo "ERROR: No Python test files were found."
-    exit 1
-fi
-
 export PYTHONPATH="${PROJECT_ROOT}/src:${BUILD_DIR}/python${PYTHONPATH:+:${PYTHONPATH}}"
 
-for test_file in "${PYTHON_TESTS[@]}"; do
-    echo
-    echo "Running: $(basename "${test_file}")"
-    "${PYTHON}" "${test_file}"
-done
+"${PYTHON}" -m pytest -v "${PROJECT_ROOT}/tests"
 
 echo
 echo "=================================================="
 echo " BUILD AND TEST COMPLETED SUCCESSFULLY"
 echo "=================================================="
+
+echo
+read -r -p "Would you like to launch PromptBench-CV now? (y/n): " RUN_APP
+
+case "${RUN_APP,,}" in
+    y|yes)
+        echo
+        echo "Launching PromptBench-CV..."
+        echo
+
+        "${PYTHON}" -m promptbench_cv.cli
+        ;;
+    n|no)
+        echo
+        echo "Application launch skipped."
+        echo "You can launch it later using:"
+        echo "PYTHONPATH=src:build/python .venv/bin/python -m promptbench_cv.cli"
+        ;;
+    *)
+        echo
+        echo "Invalid choice. Application launch skipped."
+        echo "You can launch it later using:"
+        echo "PYTHONPATH=src:build/python .venv/bin/python -m promptbench_cv.cli"
+        ;;
+esac
 

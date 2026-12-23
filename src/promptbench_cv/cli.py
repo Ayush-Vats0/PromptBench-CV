@@ -33,11 +33,11 @@ def display_banner():
     print("     Environment-Based Agentic Inspection & Prompt Evaluation")
     print("=" * 64)
     print()
-    print("  Version       : 1.0 (V1)")
-    print("  Author        : Ayush Vats")
-    print("  GitHub        : https://github.com/Ayush-Vats0")
-    print("  GitHub Contact : https://github.com/Ayush-Vats0")
-    print("  License       : MIT")
+    print("  Version        : 1.0 (V1)")
+    print("  Author         : Ayush Vats")
+    print("  GitHub         : https://github.com/Ayush-Vats0")
+    print("  GitHub Contact : 90127732+Ayush-Vats0@users.noreply.github.com")
+    print("  License        : MIT")
     print()
     print("  C++17 Core | Python Orchestration | pybind11 Integration")
     print("=" * 64)
@@ -86,14 +86,15 @@ AVAILABLE OPERATIONS
 INPUT GUIDANCE
 --------------
 
-Evaluation operations:
-    Use the evaluation cases supplied in data/evaluation/cases/.
+Evaluation operations:  Use the evaluation cases supplied in data/evaluation/cases/.
 
 Custom inspection:
-    Provide inspection JSON in the format requested by the CLI.
-    Enter END on a separate line to finish multiline JSON input.
 
-    Then provide the mock proposal JSON when prompted.
+Provide inspection JSON in the format requested by the CLI.
+
+Enter END on a separate line to finish multiline JSON input.
+
+Then provide the mock proposal JSON when prompted.
 
 IMPORTANT LIMITATIONS
 --------------------
@@ -114,6 +115,30 @@ Build and run tests:
 Launch the CLI:
     PYTHONPATH=src:build/python python -m promptbench_cv.cli
 
+LICENSE
+-------
+
+MIT License
+
+Copyright (c) 2026 Ayush Vats
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 NAVIGATION
 ----------
@@ -418,7 +443,7 @@ def display_menu():
     print("3. Inspect inspection details")
     print("4. Compare baseline B1 vs candidate C1")
     print("5. Run custom inspection")
-    print("H. Help and usage")
+    print("H. Help, usage and LICENSE")
     print("0. Exit")
     print("-" * 64)
 

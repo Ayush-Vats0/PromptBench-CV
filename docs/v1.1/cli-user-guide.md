@@ -4,7 +4,8 @@
 
 This guide explains how to build, test, launch, and operate the PromptBench-CV V1 terminal application.
 
-PromptBench-CV is an environment-based agentic inspection and prompt-evaluation framework for **Task 001: Visible Corrosion Evidence Classification**. V1 uses synthetic inspection fixtures and deterministic mock model responses. It does not run a live computer-vision model or connect to a live LLM/VLM service.
+PromptBench-CV is an environment-based agentic inspection and prompt-evaluation framework for **Task 001: Visible Corrosion Evidence Classification**.
+V1 uses synthetic inspection fixtures and deterministic mock model responses. It does not run a live computer-vision model or connect to a live LLM/VLM service.
 
 The CLI provides five workflows:
 
@@ -44,7 +45,8 @@ Run commands from the repository root.
 
 ### 3.1 Automated build and test
 
-The repository provides `build.sh` to prepare the virtual environment, install `pybind11`, configure CMake, compile the C++ targets and Python extension, run CTest, and execute the Python test scripts.
+The repository provides `build.sh` to prepare the virtual environment, install the Python dependencies specified in `requirements.txt`,
+configure CMake, compile the C++ targets and Python extension, run CTest, and execute the Python test scripts.
 
 ```bash
 chmod +x build.sh
@@ -63,7 +65,7 @@ The equivalent manual sequence is:
 python3 -m venv .venv
 source .venv/bin/activate
 
-python -m pip install --upgrade pybind11
+python -m pip install -r requirements.txt
 
 cmake -S . -B build \
     -DPython_EXECUTABLE="$(which python)" \
@@ -75,10 +77,7 @@ ctest --test-dir build --output-on-failure
 
 export PYTHONPATH="src:build/python${PYTHONPATH:+:${PYTHONPATH}}"
 
-for test_file in tests/*_test.py; do
-    echo "Running $test_file"
-    python "$test_file" || exit 1
-done
+python -m pytest -v tests
 ```
 
 The CMake build creates the C++ library, registered C++ test executables, and the Python extension module under `build/python/`.
@@ -87,7 +86,7 @@ A successful test run should report all registered C++ tests passing and complet
 
 ## 4. Launching the CLI
 
-From the repository root:
+From the repository root, activate the virtual environment and launch the application:
 
 ```bash
 source .venv/bin/activate
@@ -97,21 +96,24 @@ PYTHONPATH=src:build/python python -m promptbench_cv.cli
 The CLI displays this menu:
 
 ```text
-================================================
-PROMPTBENCH-CV
-Agentic Inspection & Prompt Evaluation
-================================================
+MAIN MENU
+----------------------------------------------------------------
 1. Run evaluation suite
 2. Explore individual evaluation case
 3. Inspect inspection details
 4. Compare baseline B1 vs candidate C1
 5. Run custom inspection
+H. Help, usage and LICENSE
 0. Exit
-================================================
-Select option:
+----------------------------------------------------------------
+Select an option:
 ```
 
-Enter the corresponding number and press Enter. After options 1–5 complete, press Enter when prompted to return to the menu. Enter `0` to exit.
+Enter the corresponding number or H and press Enter.
+- Options 1 through 5 launch their respective workflows.
+- Enter H to display the built-in help, usage and MIT License information.
+- After an operation finishes, press Enter when prompted to return to the main menu.
+- Enter 0 to exit the application.
 
 ## 5. Option 1 — Run evaluation suite
 
@@ -141,7 +143,8 @@ The terminal report includes:
 
 Metrics display their numerator and denominator. A metric with a zero denominator is displayed as `N/A`, not as zero.
 
-**Interpretation:** These results describe the synthetic V1 fixtures and deterministic mock responses. They are not measurements of a real corrosion-detection model or field performance.
+**Interpretation:** These results describe the synthetic V1 fixtures and deterministic mock responses.
+They are not measurements of a real corrosion-detection model or field performance.
 
 ## 6. Option 2 — Explore an individual evaluation case
 
@@ -160,7 +163,8 @@ Enter case ID (e.g. TC-001):
 
 Enter a case ID such as `TC-001`.
 
-The case report displays the case description, inspection ID, target execution stages and statuses, model-call counts, component classifications, UNKNOWN reasons, supporting evidence, execution mismatches, and per-case evaluation metrics.
+The case report displays the case description, inspection ID, target execution stages and statuses, model-call counts, component classifications,
+UNKNOWN reasons, supporting evidence, execution mismatches, and per-case evaluation metrics.
 
 If the case ID is not found, the CLI reports the unknown ID and returns to the menu.
 
@@ -184,7 +188,8 @@ This option is an inspection-data explorer. It displays agent-visible inspection
 - **B1** is the baseline prompt.
 - **C1** is the candidate prompt with a stricter output contract.
 
-The workflow executes both prompt versions under the controlled V1 fixture configuration, evaluates both result sets through the C++ evaluation engine, and displays aggregate metric and per-case comparisons.
+The workflow executes both prompt versions under the controlled V1 fixture configuration, evaluates both result sets through the C++ evaluation engine,
+and displays aggregate metric and per-case comparisons.
 
 After the comparison, the application writes two experiment artifacts to:
 
@@ -199,11 +204,14 @@ prompt-comparison-<UTC timestamp>.json
 prompt-comparison-<UTC timestamp>.md
 ```
 
-The JSON file is the machine-readable record. The Markdown file is the human-readable report. The report records the experiment configuration, dataset fingerprint, prompt hashes, aggregate metrics, paired case comparisons, limitations and conclusion.
+The JSON file is the machine-readable record. The Markdown file is the human-readable report. The report records the experiment configuration,
+dataset fingerprint, prompt hashes, aggregate metrics, paired case comparisons, limitations and conclusion.
 
 ### Important interpretation limitation
 
-The V1 `MockModelAdapter` returns fixed fixture responses independently of the prompt text. Consequently, B1 and C1 cannot demonstrate a real prompt-quality improvement in this setup. The comparison validates controlled execution, evaluation and reproducible reporting infrastructure. It does not measure actual model behaviour or prompt effectiveness.
+The V1 `MockModelAdapter` returns fixed fixture responses independently of the prompt text. Consequently, B1 and C1 cannot demonstrate a real
+prompt-quality improvement in this setup. The comparison validates controlled execution, evaluation and reproducible reporting infrastructure.
+It does not measure actual model behaviour or prompt effectiveness.
 
 The dataset is small and synthetic; it does not establish field performance or statistical generalization.
 
@@ -274,7 +282,8 @@ Example:
 
 This example is a synthetic demonstration record. Replace the IDs and values with data that satisfies the project's inspection contract.
 
-Every target must have exactly one target-evidence assignment. Each referenced evidence ID must exist in the inspection. Duplicate assignments, duplicate evidence references, unknown targets and unknown evidence IDs are rejected.
+Every target must have exactly one target-evidence assignment. Each referenced evidence ID must exist in the inspection. Duplicate assignments,
+duplicate evidence references, unknown targets and unknown evidence IDs are rejected.
 
 ### 9.2 Entering multiline JSON
 
@@ -318,7 +327,8 @@ The CLI next asks for a mock model proposal. The proposal must be a JSON object 
 }
 ```
 
-The supported classification values are `PRESENT`, `ABSENT` and `UNKNOWN`. For an `UNKNOWN` proposal, provide a valid `unknown_reason` value from the project's defined enum. For `PRESENT` or `ABSENT`, use `null` for `unknown_reason`.
+The supported classification values are `PRESENT`, `ABSENT` and `UNKNOWN`. For an `UNKNOWN` proposal,
+provide a valid `unknown_reason` value from the project's defined enum. For `PRESENT` or `ABSENT`, use `null` for `unknown_reason`.
 
 Paste the proposal and finish it with `END` on a separate line, just as with the inspection input.
 
@@ -339,7 +349,8 @@ A proposal is not automatically authoritative merely because it is syntactically
 - Ground truth and expected evaluation outcomes belong to evaluator data; they are not part of the agent's inspection input.
 - The custom inspection workflow does not require evaluation ground truth, fixture mock responses or evaluator data.
 - A custom proposal is supplied manually and is processed through the existing pipeline.
-- The project demonstrates visible corrosion evidence classification only. It does not infer hidden corrosion, structural integrity, load capacity, safety, repair requirements or maintenance decisions.
+- The project demonstrates visible corrosion evidence classification only. It does not infer hidden corrosion, structural integrity, load capacity,
+safety, repair requirements or maintenance decisions.
 - V1 uses synthetic fixtures and mock responses. It is not a field-deployed inspection system.
 
 ## 11. Troubleshooting
@@ -348,7 +359,8 @@ A proposal is not automatically authoritative merely because it is syntactically
 |---|---|
 | `cmake` or `c++` command not found | Install the system prerequisites in Section 2. |
 | Python virtual-environment creation fails | Confirm `python3-venv` is installed. |
-| CMake cannot find pybind11 | Activate `.venv`, install it with `python -m pip install --upgrade pybind11`, and configure using `-Dpybind11_DIR="$(python -m pybind11 --cmakedir)"`. |
+| CMake cannot find pybind11 | Activate `.venv`, install it with `python -m pip install --upgrade pybind11`, and
+  configure using `-Dpybind11_DIR="$(python -m pybind11 --cmakedir)"`. |
 | Python cannot import `_promptbench_core` | Rebuild the project and launch with `PYTHONPATH=src:build/python`. |
 | No evaluation cases found | Confirm the `data/evaluation/cases/TC-*.json` files are present. |
 | Invalid custom inspection JSON | Check JSON syntax, exact field names and required object/list types. |
@@ -371,7 +383,3 @@ The V1 CLI is a local terminal application. The project does not include:
 - Real-world corrosion detection or field validation.
 
 These capabilities are outside the frozen V1 scope.
-
----
-
-**PromptBench-CV V1 — CLI User Guide**

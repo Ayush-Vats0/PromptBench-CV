@@ -8,34 +8,20 @@ cmake-build-*/
 *.so
 *.out
 
-# Editor and operating-system files
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-*.zip
-temp/
-temp.sh
-temp2.sh
-temp3.sh
-
 # Python bytecode and cache
 __pycache__/
 *.py[cod]
 *$py.class
-
-# Virtual environments
-.venv/
-venv/
-env/
-
-# Testing and coverage
 .pytest_cache/
 .coverage
 htmlcov/
 
-# Build and distribution
-build/
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python packaging
 dist/
 *.egg-info/
 
@@ -43,6 +29,17 @@ dist/
 .vscode/
 .idea/
 
-# OS-generated files
+# Operating system files
 .DS_Store
 Thumbs.db
+Zone.Identifier
+*:Zone.Identifier
+
+# Temporary files and scripts
+temp/
+temp.sh
+temp2.sh
+temp3.sh
+
+# Archives
+*.zip
